@@ -898,6 +898,13 @@ return view.extend({
 
 		this.clearMessage();
 
+		var progressBox = E('p', {
+			'class': 'spinning',
+			'style': 'display:none; margin:12px 0;',
+			'role': 'status',
+			'aria-live': 'polite'
+		}, _('Deleting Kids Wi-Fi network. Please wait...'));
+
 		var cancelButton = E('button', {
 			'class': 'btn',
 
@@ -916,6 +923,7 @@ return view.extend({
 
 				deleteButton.disabled = true;
 				cancelButton.disabled = true;
+				progressBox.style.display = '';
 
 				return callDelete(network.id)
 
@@ -961,6 +969,7 @@ return view.extend({
 
 					.finally(function() {
 
+						progressBox.style.display = 'none';
 						deleteButton.disabled = false;
 						cancelButton.disabled = false;
 
@@ -981,6 +990,8 @@ return view.extend({
 				E('strong', {}, network.ssid)
 
 			]),
+
+			progressBox,
 
 			E('div', {
 				'class': 'right'
