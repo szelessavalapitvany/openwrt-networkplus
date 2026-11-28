@@ -1,6 +1,10 @@
 # Network+ for OpenWrt
 
-**Advanced network management, Guest Wi-Fi, Kids Wi-Fi, scheduled access control and WireGuard VPN for OpenWrt.**
+**Advanced network management, scheduled access control, parental control, small office network management, Guest Wi-Fi and WireGuard VPN.**
+
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10%20%7C%2025.12-blue)
+![Languages](https://img.shields.io/badge/Languages-EN%20%7C%20HU-green)
 
 Developed by the Szélessáv Foundation as part of the Szélessáv Smart Home project.
 
@@ -12,9 +16,22 @@ Developed by the Szélessáv Foundation as part of the Szélessáv Smart Home pr
 
 ## Introduction
 
-Network+ is a free and open-source network management extension for OpenWrt, providing additional networking, access control and security features through the standard LuCI web interface.
+Network+ is a free and open-source network management extension for OpenWrt, providing advanced networking, scheduled access control and security features through the standard LuCI web interface.
 
 The goal is to make advanced network configuration accessible without requiring users to manually modify firewall rules, network interfaces or configuration files.
+
+Network+ is designed for both residential and small business environments.
+
+Typical applications include:
+
+- Home network management
+- Parental control
+- Scheduled Internet access
+- Small office network management
+- Employee network access restrictions
+- Separate networks for different user groups
+- Guest network isolation
+- Secure remote access to the local network
 
 Network+ operates locally and does not require cloud services, subscriptions or external management platforms.
 
@@ -27,12 +44,13 @@ It can be installed independently on standard OpenWrt systems. Neither the Szél
 - Dedicated Network+ menu in LuCI
 - Remote access management
 - Isolated Guest Wi-Fi
-- Separate Kids Wi-Fi networks
+- Multiple independent Managed Wi-Fi networks
 - Customizable access profiles
 - Weekly access schedules
 - Temporary access overrides with countdown
 - DNS-based domain filtering
 - TCP and UDP port filtering
+- Blacklist and whitelist filtering modes
 - WireGuard VPN server configuration
 - WireGuard client management
 - QR-code-based VPN client configuration
@@ -59,7 +77,7 @@ Domoticz is optional. Its absence does not prevent Network+ from operating.
 
 ## 2. Guest Wi-Fi
 
-Create a separate wireless network for visitors without providing unrestricted access to the private home network.
+Create a separate wireless network for visitors without providing unrestricted access to the private home or office network.
 
 Features include:
 
@@ -75,17 +93,19 @@ Network+ automatically manages the required network and firewall configuration.
 
 ![Guest Wi-Fi configuration](docs/NetworkPlus_guest.png)
 
-## 3. Kids Wi-Fi and parental access control
+## 3. Managed Wi-Fi
 
-Kids Wi-Fi provides flexible network access management for children through independent wireless networks.
+Managed Wi-Fi provides flexible, profile-based network access management through independent wireless networks.
 
 Unlike simple time-based Internet restrictions, Network+ uses configurable access profiles that can control different aspects of network connectivity.
 
-Multiple independent Kids Wi-Fi networks can be created, each with its own wireless settings, weekly schedule and temporary override.
+The system can be used for parental control, small office network management, workshops, businesses and educational environments.
 
-New Kids Wi-Fi networks start with the Full Access profile and a complete weekly schedule.
+Multiple independent Managed Wi-Fi networks can be created, each with its own wireless settings, weekly schedule and temporary override.
 
-![Kids Wi-Fi configuration](docs/NetworkPlus_kids.png)
+New Managed Wi-Fi networks start with the Full Access profile and a complete weekly schedule.
+
+![Managed Wi-Fi configuration](docs/NetworkPlus_kids.png)
 
 ### Access profiles
 
@@ -94,7 +114,7 @@ Network+ includes three built-in access profiles:
 | Profile | Default purpose |
 |---|---|
 | Disabled | Disable wireless access |
-| Full Access | Allow unrestricted Internet and local network access, subject to router protection rules |
+| Full Access | Allow Internet and local network access, subject to router protection rules |
 | Domoticz Only | Provide restricted access intended for local smart home control |
 
 Built-in profiles can be modified. Additional custom profiles can also be created.
@@ -107,11 +127,15 @@ Access profiles can control:
 - DNS-based domain filtering
 - TCP and UDP port filtering
 
+Profiles can be reused across multiple Managed Wi-Fi networks.
+
 ![Access profiles](docs/NetworkPlus_kids_profiles.png)
 
 ### Domain and port filtering
 
 Domain filtering supports blacklist and whitelist operating modes.
+
+Blacklists restrict access to selected domains, while whitelists allow DNS resolution only for permitted domains.
 
 Port filtering supports:
 
@@ -125,9 +149,9 @@ Port filtering supports:
 - Internet destinations
 - Blacklist and whitelist modes
 
-This allows users to create profiles for specific applications, services and usage scenarios.
+This allows users to create profiles for specific applications, services, user groups and usage scenarios.
 
-Router administration services remain protected from Kids Wi-Fi access by the Network+ firewall configuration.
+Router administration services remain protected from Managed Wi-Fi access by the Network+ firewall configuration.
 
 ![Access profile filtering](docs/NetworkPlus_kids_filter.png)
 
@@ -135,11 +159,17 @@ Router administration services remain protected from Kids Wi-Fi access by the Ne
 
 ### Weekly access schedule
 
-Each Kids Wi-Fi network has its own independent weekly schedule.
+Each Managed Wi-Fi network has its own independent weekly schedule.
 
 Different access profiles can be assigned to different periods throughout the day.
 
-Example:
+The schedule of the selected day can also be copied to the following days.
+
+The scheduler operates directly on the OpenWrt router, independently of the browser and connected devices.
+
+### Example 1: Parental control
+
+A separate wireless network can be created for children, with different access permissions depending on the time of day.
 
 | Time | Access profile |
 |---|---|
@@ -150,17 +180,55 @@ Example:
 | 20:00 | Restricted Access |
 | 22:00 | Disabled |
 
-Restricted Access is an example of a user-defined profile.
+Restricted Access is an example of a user-defined profile with selected domain and port restrictions.
 
-Each day can be configured independently. The schedule of the selected day can also be copied to the following days.
+Different schedules can be configured for school days, weekends and holidays.
 
-The scheduler operates directly on the OpenWrt router, independently of the browser and connected devices.
+### Example 2: Small office network management
+
+Managed Wi-Fi can also be used to regulate network access in small offices, businesses and workshops.
+
+For example, access to Facebook, YouTube and other selected online services can be restricted during working hours and enabled during lunch breaks.
+
+| Time | Access profile |
+|---|---|
+| 00:00 | Disabled |
+| 08:00 | Office Access |
+| 12:00 | Full Access |
+| 13:00 | Office Access |
+| 17:00 | Disabled |
+
+The Office Access profile may include a domain blacklist containing selected social media, video streaming and entertainment services.
+
+The actual effectiveness of these restrictions depends on the filtering configuration and the applications used by connected devices.
+
+### Separate networks for different user groups
+
+Multiple Managed Wi-Fi networks can operate simultaneously with independent access profiles and schedules.
+
+For example:
+
+| Network | Intended users |
+|---|---|
+| Office-Staff | Employees with scheduled Internet restrictions |
+| Office-Management | Management with unrestricted Internet access |
+| Office-Equipment | Devices requiring access only to selected services |
+| Office-Temporary | Temporary users with limited access |
+
+The Guest Wi-Fi feature can additionally provide a separate Internet connection for visitors.
+
+This makes Network+ a practical solution for smaller organizations that do not require a complex enterprise network management platform.
 
 ### Temporary access override
 
 The current access profile can be temporarily overridden without changing the weekly schedule.
 
-For example, unrestricted Internet access can be enabled for an additional 30 minutes.
+For example:
+
+- Allow additional Internet access for children.
+- Extend office network availability beyond normal working hours.
+- Temporarily allow access to otherwise restricted online services.
+- Apply a more restrictive access profile when required.
 
 The interface displays:
 
@@ -176,7 +244,7 @@ After the override expires, the system automatically returns to the weekly sched
 
 ### Important: configuration processing time
 
-Creating, modifying or deleting a Kids Wi-Fi network is a complex system operation, not simply a change to a web interface setting.
+Creating, modifying or deleting a Managed Wi-Fi network is a complex system operation, not simply a change to a web interface setting.
 
 Depending on the requested operation, Network+ may need to modify or reload:
 
@@ -196,15 +264,17 @@ Depending on the requested operation, Network+ may need to modify or reload:
 
 These operations may take several tens of seconds, particularly on routers with limited processing power.
 
-An animated progress indicator is displayed in place of the action buttons while the operation is running.
+An animated progress indicator appears in place of the action buttons while the operation is running.
 
 **Do not refresh the page, close the browser, restart the router or repeat the operation while the progress indicator is visible.**
 
 Temporary wireless or network interruptions may occur while the configuration is being applied.
 
+Whenever possible, use a wired Ethernet connection to configure Managed Wi-Fi networks.
+
 ## 4. WireGuard VPN
 
-Network+ includes an integrated WireGuard VPN management interface for secure remote access to the home network.
+Network+ includes an integrated WireGuard VPN management interface for secure remote access to the home or office network.
 
 The VPN server can be initialized directly from LuCI.
 
@@ -263,7 +333,7 @@ Before installation, create a backup of your existing OpenWrt configuration.
 
 Connect to the router using SSH as root and execute:
 
-```sh
+```
 wget -O /tmp/networkplus-install.sh "https://raw.githubusercontent.com/szelessavalapitvany/openwrt-networkplus/main/install.sh?v=$(date +%s)" && sh /tmp/networkplus-install.sh
 ```
 
@@ -298,13 +368,13 @@ The installer also adds Network+ specific components:
 - UCI configuration
 - Network management scripts
 - Firewall and nftables integration
-- Kids Wi-Fi DNS management
+- Managed Wi-Fi DNS management
 - WireGuard management scripts
 - Initialization services
 - Weekly schedule processing through cron
 - Hungarian translation files
 
-The Kids Wi-Fi scheduler runs once per minute.
+The Managed Wi-Fi scheduler runs once per minute.
 
 **Important:** Network+ modifies system-level networking components. Installation and initial configuration should preferably be performed through a wired Ethernet connection.
 
@@ -314,7 +384,7 @@ After successful installation, refresh the LuCI interface. The Network+ menu sho
 
 Run the installation command again to download and install the latest version.
 
-```sh
+```
 wget -O /tmp/networkplus-install.sh "https://raw.githubusercontent.com/szelessavalapitvany/openwrt-networkplus/main/install.sh?v=$(date +%s)" && sh /tmp/networkplus-install.sh
 ```
 
@@ -326,7 +396,7 @@ Creating a configuration backup before updating is recommended.
 
 To remove Network+ from the router, execute:
 
-```sh
+```
 wget -O /tmp/networkplus-uninstall.sh https://raw.githubusercontent.com/szelessavalapitvany/openwrt-networkplus/main/uninstall.sh && sh /tmp/networkplus-uninstall.sh
 ```
 
@@ -337,7 +407,7 @@ The uninstaller is designed to remove Network+ managed components, including:
 - Network+ services
 - Scheduled tasks
 - Network+ managed Guest Wi-Fi configuration
-- Network+ managed Kids Wi-Fi networks
+- Network+ managed Wi-Fi networks
 - Access schedules and profiles
 - Network+ managed firewall configuration
 - Network+ managed WireGuard configuration
@@ -366,11 +436,34 @@ Internet access is required for downloading installation files and missing packa
 
 Network+ does not replace regular OpenWrt security updates or responsible network administration.
 
-## 10. About the project
+## 10. Future development
+
+The current Managed Wi-Fi implementation applies access profiles and weekly schedules to separate wireless networks.
+
+Depending on user feedback and demand, future development may extend this functionality to individual wireless and wired devices.
+
+Potential extensions include:
+
+- IP address-based access control
+- MAC address-based access control
+- Device identification using DHCP hostnames
+- Device selection from the DHCP client list
+- Custom device groups
+- Independent access profiles for individual devices
+- Independent weekly schedules for device groups
+- Scheduled access control for wired network devices
+
+These features could enable more flexible network management without requiring separate wireless networks for every user group.
+
+These are potential future development directions and are not currently implemented.
+
+Feature requests and suggestions are welcome through GitHub Issues.
+
+## 11. About the project
 
 Network+ is developed by the Szélessáv Foundation as part of the Szélessáv Smart Home project.
 
-Our goal is to develop accessible, independent and open-source solutions for home networking, smart home automation and energy management.
+Our goal is to develop accessible, independent and open-source solutions for home networking, small business networking, smart home automation and energy management.
 
 Project website:
 
@@ -384,15 +477,34 @@ Bug reports and feature requests:
 
 https://github.com/szelessavalapitvany/openwrt-networkplus/issues
 
+## 12. License
+
+Network+ is free and open-source software licensed under the GNU General Public License v3.0 (GPL-3.0).
+
+See the [LICENSE](LICENSE) file for details.
+
 ---
 
 # Magyar
 
 ## Bemutatás
 
-A Network+ egy ingyenes, nyílt forráskódú OpenWrt-kiegészítő, amely további hálózatkezelési, hozzáférés-szabályozási és biztonsági funkciókkal bővíti a szabványos LuCI kezelőfelületet.
+A Network+ egy ingyenes, nyílt forráskódú OpenWrt-kiegészítő, amely fejlett hálózatkezelési, időzített hozzáférés-szabályozási és biztonsági funkciókkal bővíti a szabványos LuCI kezelőfelületet.
 
 A fejlesztés célja, hogy az összetett hálózati beállítások elvégzéséhez ne legyen szükség a hálózati interfészek, tűzfalszabályok és konfigurációs állományok kézi módosítására.
+
+A Network+ otthoni és kisvállalati környezetben egyaránt alkalmazható.
+
+Jellemző felhasználási területek:
+
+- Otthoni hálózatkezelés
+- Szülői felügyelet
+- Időzített internet-hozzáférés
+- Kisebb irodák hálózatkezelése
+- Munkatársak hálózati hozzáférésének szabályozása
+- Eltérő felhasználói csoportok elkülönített hálózatai
+- Vendéghálózatok elkülönítése
+- A helyi hálózat biztonságos távoli elérése
 
 A Network+ helyben működik, nem igényel felhőszolgáltatást, előfizetést vagy külső felügyeleti platformot.
 
@@ -405,12 +517,13 @@ A Network+ helyben működik, nem igényel felhőszolgáltatást, előfizetést 
 - Önálló Hálózat+ menüpont a LuCI kezelőfelületen
 - Távoli hozzáférés kezelése
 - Elkülönített vendég Wi-Fi hálózat
-- Önálló gyermek Wi-Fi hálózatok
+- Több független szabályozott Wi-Fi hálózat
 - Testreszabható hozzáférési profilok
 - Heti hozzáférési időzítés
 - Ideiglenes felülbírálás visszaszámlálással
 - DNS-alapú domainnév-szűrés
 - TCP- és UDP-portszűrés
+- Tiltólistás és engedélyezőlistás szűrés
 - WireGuard VPN-szerver konfigurálása
 - WireGuard-kliensek kezelése
 - QR-kódos VPN-kliens konfiguráció
@@ -437,7 +550,7 @@ A Domoticz opcionális, hiánya nem akadályozza a Network+ működését.
 
 ## 2. Vendég Wi-Fi
 
-A funkció lehetővé teszi a látogatók számára egy elkülönített vezeték nélküli hálózat létrehozását anélkül, hogy korlátlan hozzáférést biztosítanánk a belső otthoni hálózathoz.
+A funkció lehetővé teszi a látogatók számára egy elkülönített vezeték nélküli hálózat létrehozását anélkül, hogy korlátlan hozzáférést biztosítanánk a belső otthoni vagy irodai hálózathoz.
 
 Funkciók:
 
@@ -453,17 +566,19 @@ A Network+ automatikusan kezeli a szükséges hálózati és tűzfalbeállítás
 
 ![Vendég Wi-Fi](docs/NetworkPlus_guest.png)
 
-## 3. Gyermek Wi-Fi és szülői felügyelet
+## 3. Szabályozott Wi-Fi
 
-A Gyermek Wi-Fi funkció elkülönített vezeték nélküli hálózatokon keresztül teszi lehetővé a gyermekek hálózati hozzáférésének rugalmas szabályozását.
+A Szabályozott Wi-Fi funkció elkülönített vezeték nélküli hálózatokon keresztül teszi lehetővé a hálózati hozzáférés rugalmas, profilalapú szabályozását.
 
 Az egyszerű, időalapú internetletiltással szemben a Network+ konfigurálható hozzáférési profilokat használ, amelyekkel a hálózati hozzáférés különböző elemei önállóan szabályozhatók.
 
-Több egymástól független gyermekhálózat is létrehozható, saját vezeték nélküli beállításokkal, heti időzítéssel és ideiglenes felülbírálással.
+A rendszer szülői felügyeletre, kisebb irodák, vállalkozások, műhelyek és oktatási környezetek hálózati hozzáférésének kezelésére egyaránt alkalmas.
 
-Az új gyermekhálózatok a Teljes hozzáférés profillal és teljes heti időzítéssel indulnak.
+Több egymástól független szabályozott Wi-Fi hálózat is létrehozható, saját vezeték nélküli beállításokkal, heti időzítéssel és ideiglenes felülbírálással.
 
-![Gyermek Wi-Fi](docs/NetworkPlus_kids.png)
+Az új szabályozott Wi-Fi hálózatok a Teljes hozzáférés profillal és teljes heti időzítéssel indulnak.
+
+![Szabályozott Wi-Fi](docs/NetworkPlus_kids.png)
 
 ### Hozzáférési profilok
 
@@ -485,11 +600,15 @@ A hozzáférési profilokkal szabályozható:
 - DNS-alapú domainnév-szűrés
 - TCP- és UDP-portszűrés
 
+A létrehozott profilok több szabályozott Wi-Fi hálózatban is felhasználhatók.
+
 ![Hozzáférési profilok](docs/NetworkPlus_kids_profiles.png)
 
 ### Domainnév- és portszűrés
 
 A domainnév-szűrés tiltólistás és engedélyezőlistás üzemmódban használható.
+
+Tiltólistás üzemmódban a meghatározott domainnevek elérése korlátozható, engedélyezőlistás üzemmódban pedig csak a megadott domainnevek DNS-feloldása engedélyezett.
 
 A portszűrés támogatja:
 
@@ -503,9 +622,9 @@ A portszűrés támogatja:
 - Internet felé irányuló forgalom
 - Tiltólistás és engedélyezőlistás üzemmód
 
-Így meghatározott alkalmazásokhoz, szolgáltatásokhoz és felhasználási helyzetekhez külön hozzáférési profilok alakíthatók ki.
+Így meghatározott alkalmazásokhoz, szolgáltatásokhoz, felhasználói csoportokhoz és felhasználási helyzetekhez külön hozzáférési profilok alakíthatók ki.
 
-A router adminisztrációs szolgáltatásait a Network+ tűzfalkonfigurációja védi a gyermekhálózatok felől érkező hozzáféréssel szemben.
+A router adminisztrációs szolgáltatásait a Network+ tűzfalkonfigurációja védi a szabályozott Wi-Fi hálózatok felől érkező hozzáféréssel szemben.
 
 ![Hozzáférési profil szűrési beállításai](docs/NetworkPlus_kids_filter.png)
 
@@ -513,11 +632,17 @@ A router adminisztrációs szolgáltatásait a Network+ tűzfalkonfigurációja 
 
 ### Heti időzítés
 
-Minden gyermekhálózathoz önálló heti időzítés tartozik.
+Minden szabályozott Wi-Fi hálózathoz önálló heti időzítés tartozik.
 
 A nap különböző időszakaihoz eltérő hozzáférési profilok rendelhetők.
 
-Példa:
+A kiválasztott nap időzítése a következő napokra is átmásolható.
+
+Az időzítés közvetlenül az OpenWrt routeren fut, a böngészőtől és a csatlakoztatott eszközöktől függetlenül.
+
+### 1. példa: Szülői felügyelet
+
+A gyermekek számára külön vezeték nélküli hálózat hozható létre, amely a napszaktól függően eltérő hozzáférési jogosultságokat biztosít.
 
 | Időpont | Hozzáférési profil |
 |---|---|
@@ -528,17 +653,55 @@ Példa:
 | 20:00 | Korlátozott hozzáférés |
 | 22:00 | Letiltva |
 
-A Korlátozott hozzáférés egy példaként létrehozott egyedi profil.
+A Korlátozott hozzáférés egy példaként létrehozott egyedi profil, meghatározott domainnév- és portkorlátozásokkal.
 
-A hét minden napja külön konfigurálható. A kiválasztott nap időzítése a következő napokra is átmásolható.
+Az iskolai napokra, hétvégékre és szünetekre eltérő időzítések állíthatók be.
 
-Az időzítés közvetlenül az OpenWrt routeren fut, a böngészőtől és a csatlakoztatott eszközöktől függetlenül.
+### 2. példa: Kisvállalati és irodai hálózatkezelés
+
+A Szabályozott Wi-Fi kisebb irodák, vállalkozások és műhelyek hálózati hozzáférésének szabályozására is használható.
+
+Például munkaidőben korlátozható a Facebook, a YouTube és más kiválasztott online szolgáltatások elérése, míg az ebédszünet idejére ezek hozzáférése engedélyezhető.
+
+| Időpont | Hozzáférési profil |
+|---|---|
+| 00:00 | Letiltva |
+| 08:00 | Munkahelyi hozzáférés |
+| 12:00 | Teljes hozzáférés |
+| 13:00 | Munkahelyi hozzáférés |
+| 17:00 | Letiltva |
+
+A Munkahelyi hozzáférés profil tiltólistája tartalmazhatja a kiválasztott közösségi oldalak, videómegosztók és szórakoztató szolgáltatások domainneveit.
+
+A korlátozások tényleges hatékonysága a szűrési konfigurációtól és a csatlakoztatott eszközökön használt alkalmazásoktól függ.
+
+### Elkülönített hálózatok különböző felhasználói csoportok számára
+
+Több szabályozott Wi-Fi hálózat működhet egyidejűleg, egymástól független hozzáférési profilokkal és időzítésekkel.
+
+Például:
+
+| Hálózat | Felhasználói csoport |
+|---|---|
+| Iroda-Munkatársak | Munkatársak időzített internetkorlátozással |
+| Iroda-Vezetőség | Vezetőség korlátozás nélküli internet-hozzáféréssel |
+| Iroda-Eszközök | Kizárólag meghatározott szolgáltatásokat igénylő eszközök |
+| Iroda-Ideiglenes | Ideiglenes felhasználók korlátozott hozzáféréssel |
+
+A Vendég Wi-Fi funkció emellett külön internet-hozzáférést biztosíthat a látogatók számára.
+
+A Network+ így olyan kisebb szervezetek számára is praktikus megoldás lehet, amelyeknek nincs szükségük összetett nagyvállalati hálózatfelügyeleti rendszerre.
 
 ### Ideiglenes felülbírálás
 
 Az aktuális hozzáférési profil a heti időzítés módosítása nélkül, meghatározott időtartamra felülbírálható.
 
-Például további 30 percre engedélyezhető a teljes internet-hozzáférés.
+Például:
+
+- További internethasználati idő biztosítása a gyermekek számára.
+- Az irodai hálózat elérhetőségének meghosszabbítása túlóra esetén.
+- Egyébként korlátozott online szolgáltatások ideiglenes engedélyezése.
+- Szükség esetén szigorúbb hozzáférési profil alkalmazása.
 
 A kezelőfelület megjeleníti:
 
@@ -554,7 +717,7 @@ Az időtartam lejárta után a rendszer automatikusan visszatér a heti időzít
 
 ### Fontos: a konfigurációs műveletek végrehajtási ideje
 
-A gyermekhálózat létrehozása, módosítása vagy törlése összetett rendszerszintű művelet, nem egyszerűen egy webes beállítás megváltoztatása.
+A szabályozott Wi-Fi hálózat létrehozása, módosítása vagy törlése összetett rendszerszintű művelet, nem egyszerűen egy webes beállítás megváltoztatása.
 
 A Network+ az adott művelettől függően számos OpenWrt rendszerelemet módosíthat, illetve újratölthet:
 
@@ -574,15 +737,17 @@ A Network+ az adott művelettől függően számos OpenWrt rendszerelemet módos
 
 Ezek végrehajtása akár több tíz másodpercet is igénybe vehet, különösen kisebb teljesítményű routereken.
 
-A művelet végrehajtása alatt a kezelőfelületen a műveleti gombok helyén animált folyamatjelző jelenik meg.
+A művelet végrehajtása alatt a kezelőfelületen a műveleti gombok helyén animált, forgó folyamatjelző jelenik meg.
 
 **Amíg a folyamatjelző látható, ne frissítsük az oldalt, ne zárjuk be a böngészőt, ne indítsuk újra a routert, és ne kezdeményezzük ismét ugyanazt a műveletet.**
 
 A hálózati konfiguráció alkalmazása alatt átmeneti vezeték nélküli vagy hálózati kapcsolatkimaradás is előfordulhat.
 
+A szabályozott Wi-Fi hálózatok konfigurálását lehetőség szerint vezetékes Ethernet-kapcsolaton keresztül végezzük.
+
 ## 4. WireGuard VPN
 
-A Network+ integrált WireGuard VPN-kezelőfelületet tartalmaz az otthoni hálózat biztonságos távoli eléréséhez.
+A Network+ integrált WireGuard VPN-kezelőfelületet tartalmaz az otthoni vagy irodai hálózat biztonságos távoli eléréséhez.
 
 A VPN-szerver közvetlenül a LuCI kezelőfelületéről inicializálható.
 
@@ -641,7 +806,7 @@ Telepítés előtt készítsünk biztonsági mentést a meglévő OpenWrt-konfig
 
 SSH-n keresztül, root felhasználóként csatlakozzunk a routerhez, majd futtassuk az alábbi parancsot:
 
-```sh
+```
 wget -O /tmp/networkplus-install.sh "https://raw.githubusercontent.com/szelessavalapitvany/openwrt-networkplus/main/install.sh?v=$(date +%s)" && sh /tmp/networkplus-install.sh
 ```
 
@@ -676,13 +841,13 @@ A telepítő a Network+ saját rendszerelemeit is elhelyezi:
 - UCI-konfiguráció
 - Hálózatkezelő scriptek
 - Tűzfal- és nftables-integráció
-- Gyermekhálózatok DNS-kezelése
+- Szabályozott Wi-Fi hálózatok DNS-kezelése
 - WireGuard-kezelő scriptek
 - Rendszerindítási szolgáltatások
 - Heti időzítést feldolgozó cron-feladat
 - Magyar nyelvi állományok
 
-A gyermekhálózatok időzítését feldolgozó program percenként fut.
+A szabályozott Wi-Fi hálózatok időzítését feldolgozó program percenként fut.
 
 **Fontos:** A Network+ rendszerszintű hálózati komponenseket módosít. A telepítést és a kezdeti konfigurálást lehetőség szerint vezetékes Ethernet-kapcsolaton keresztül végezzük.
 
@@ -692,7 +857,7 @@ A sikeres telepítés után frissítsük a LuCI kezelőfelületet. A Hálózat+ 
 
 A legfrissebb változat letöltéséhez és telepítéséhez ismét futtassuk a telepítőparancsot:
 
-```sh
+```
 wget -O /tmp/networkplus-install.sh "https://raw.githubusercontent.com/szelessavalapitvany/openwrt-networkplus/main/install.sh?v=$(date +%s)" && sh /tmp/networkplus-install.sh
 ```
 
@@ -704,7 +869,7 @@ Frissítés előtt ajánlott biztonsági mentést készíteni.
 
 A Network+ eltávolításához futtassuk az alábbi parancsot:
 
-```sh
+```
 wget -O /tmp/networkplus-uninstall.sh https://raw.githubusercontent.com/szelessavalapitvany/openwrt-networkplus/main/uninstall.sh && sh /tmp/networkplus-uninstall.sh
 ```
 
@@ -715,7 +880,7 @@ Az eltávolító a Network+ által kezelt rendszerelemek törlésére szolgál:
 - Network+ szolgáltatások
 - Ütemezett feladatok
 - Network+ által kezelt vendéghálózat
-- Network+ által kezelt gyermekhálózatok
+- Network+ által kezelt szabályozott Wi-Fi hálózatok
 - Hozzáférési időzítések és profilok
 - Network+ által kezelt tűzfalkonfiguráció
 - Network+ által kezelt WireGuard-konfiguráció
@@ -744,11 +909,34 @@ A telepítési állományok és a hiányzó csomagok letöltéséhez internetkap
 
 A Network+ nem helyettesíti a rendszeres OpenWrt biztonsági frissítéseket és a megfelelő hálózati adminisztrációt.
 
-## 10. A projektről
+## 10. További fejlesztési lehetőségek
+
+A Szabályozott Wi-Fi jelenlegi megvalósítása elkülönített vezeték nélküli hálózatokhoz rendel hozzáférési profilokat és heti időzítéseket.
+
+A felhasználói visszajelzések és igények függvényében a későbbi fejlesztések ezt a funkcionalitást az egyedi vezeték nélküli és vezetékes hálózati eszközökre is kiterjeszthetik.
+
+Lehetséges fejlesztési irányok:
+
+- IP-cím alapú hozzáférés-szabályozás
+- MAC-cím alapú hozzáférés-szabályozás
+- Eszközök azonosítása DHCP-gépnév alapján
+- Eszközök kiválasztása a DHCP-klienslistából
+- Egyedi eszközcsoportok létrehozása
+- Önálló hozzáférési profilok egyedi eszközök számára
+- Önálló heti időzítés eszközcsoportok számára
+- Vezetékes hálózati eszközök időzített hozzáférés-szabályozása
+
+Ezek a funkciók lehetővé tehetnék a hálózati hozzáférés még rugalmasabb kezelését anélkül, hogy minden felhasználói csoport számára külön vezeték nélküli hálózatot kellene létrehozni.
+
+A felsorolt funkciók lehetséges jövőbeli fejlesztési irányok, a jelenlegi változatban még nem érhetők el.
+
+A fejlesztési javaslatokat és felhasználói igényeket a GitHub Issues felületén várjuk.
+
+## 11. A projektről
 
 A Network+ a Szélessáv Közhasznú Alapítvány fejlesztése, amely a Szélessáv Okos Otthon projekt keretében készül.
 
-Célunk elérhető, független és nyílt forráskódú megoldások fejlesztése az otthoni hálózatkezelés, az okosotthon-automatizálás és az energiagazdálkodás területén.
+Célunk elérhető, független és nyílt forráskódú megoldások fejlesztése az otthoni és kisvállalati hálózatkezelés, az okosotthon-automatizálás és az energiagazdálkodás területén.
 
 A projekt weboldala:
 
@@ -761,3 +949,9 @@ https://github.com/szelessavalapitvany
 Hibabejelentések és fejlesztési javaslatok:
 
 https://github.com/szelessavalapitvany/openwrt-networkplus/issues
+
+## 12. Licenc
+
+A Network+ ingyenes, nyílt forráskódú szoftver, amely a GNU General Public License v3.0 (GPL-3.0) licenc feltételei szerint használható, módosítható és terjeszthető.
+
+A részletes licencfeltételeket a [LICENSE](LICENSE) állomány tartalmazza.
