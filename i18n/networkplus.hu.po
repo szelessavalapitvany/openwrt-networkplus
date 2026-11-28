@@ -67,8 +67,8 @@ msgstr "Kliensek elkülönítése"
 msgid "Copy"
 msgstr "Másolás"
 
-msgid "Create Kids Wi-Fi"
-msgstr "Gyermek Wi-Fi létrehozása"
+msgid "Create Managed Wi-Fi"
+msgstr "Szabályozott Wi-Fi létrehozása"
 
 msgid "Create an isolated wireless network for guests with Internet access only."
 msgstr "Elkülönített vezeték nélküli hálózat létrehozása vendégek számára, kizárólag internet-hozzáféréssel."
@@ -91,8 +91,8 @@ msgstr "A DNS-alapú tartományszűrés az altartományokra is kiterjed. Titkos�
 msgid "Delete"
 msgstr "Törlés"
 
-msgid "Delete Kids Wi-Fi"
-msgstr "Gyermek Wi-Fi törlése"
+msgid "Delete Managed Wi-Fi"
+msgstr "Szabályozott Wi-Fi törlése"
 
 msgid "Delete guest network"
 msgstr "Vendéghálózat törlése"
@@ -190,17 +190,17 @@ msgstr "Internet-hozzáférés"
 msgid "Invalid weekly schedule."
 msgstr "Érvénytelen heti időzítés."
 
-msgid "Kids Wi-Fi"
-msgstr "Gyermek Wi-Fi"
+msgid "Managed Wi-Fi"
+msgstr "Szabályozott Wi-Fi"
 
-msgid "Kids Wi-Fi SSID"
-msgstr "Gyermek Wi-Fi hálózatnév (SSID)"
+msgid "Managed Wi-Fi SSID"
+msgstr "Szabályozott Wi-Fi hálózatnév (SSID)"
 
-msgid "Kids Wi-Fi network created successfully."
-msgstr "A gyermek Wi-Fi hálózat sikeresen létrejött."
+msgid "Managed Wi-Fi network created successfully."
+msgstr "A szabályozott Wi-Fi hálózat sikeresen létrejött."
 
-msgid "Kids Wi-Fi network deleted successfully."
-msgstr "A gyermek Wi-Fi hálózat sikeresen törölve."
+msgid "Managed Wi-Fi network deleted successfully."
+msgstr "A szabályozott Wi-Fi hálózat sikeresen törölve."
 
 msgid "LAN"
 msgstr "Helyi hálózat (LAN)"
@@ -217,8 +217,8 @@ msgstr "Betöltés..."
 msgid "Local network access"
 msgstr "Helyi hálózati hozzáférés"
 
-msgid "Manage separate Wi-Fi networks for children with weekly access schedules."
-msgstr "Külön gyermek Wi-Fi hálózatok kezelése heti hozzáférési időzítéssel."
+msgid "Manage separate Wi-Fi networks with weekly access schedules."
+msgstr "Külön szabályozott Wi-Fi hálózatok kezelése heti hozzáférési időzítéssel."
 
 msgid "Minute"
 msgstr "Perc"
@@ -239,8 +239,8 @@ msgid "Network name (SSID)"
 msgstr "Hálózat neve (SSID)"
 
 
-msgid "No Kids Wi-Fi networks configured."
-msgstr "Nincs beállított gyermek Wi-Fi hálózat."
+msgid "No Managed Wi-Fi networks configured."
+msgstr "Nincs beállított szabályozott Wi-Fi hálózat."
 
 msgid "None"
 msgstr "Nincs"
@@ -432,11 +432,11 @@ msgstr "Nem sikerült módosítani a tűzfalszabályt."
 
 msgid "The corresponding firewall rule will be deleted."
 msgstr "A hozzá tartozó tűzfalszabály törlésre kerül."
-msgid "Creating Kids Wi-Fi network. Please wait..."
-msgstr "A Gyermek Wi-Fi hálózat létrehozása folyamatban van. Kérjük, várjon..."
+msgid "Creating Managed Wi-Fi network. Please wait..."
+msgstr "A Szabályozott Wi-Fi hálózat létrehozása folyamatban van. Kérjük, várjon..."
 
 msgid "The network starts with the Full Access profile."
 msgstr "A hálózat a Teljes hozzáférés profillal indul."
 
-msgid "Deleting Kids Wi-Fi network. Please wait..."
-msgstr "A Gyermek Wi-Fi hálózat törlése folyamatban van. Kérjük, várjon..."
+msgid "Deleting Managed Wi-Fi network. Please wait..."
+msgstr "A Szabályozott Wi-Fi hálózat törlése folyamatban van. Kérjük, várjon..."
