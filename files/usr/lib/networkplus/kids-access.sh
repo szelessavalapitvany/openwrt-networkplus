@@ -391,7 +391,7 @@ configure_network() {
 	uci set "networkplus.$network=kids" || return 1
 	uci set "networkplus.$network.ssid=$ssid" || return 1
 	uci set "networkplus.$network.active_profile=failsafe" || return 1
-	uci set "networkplus.$network.default_profile=failsafe" || return 1
+	uci set "networkplus.$network.default_profile=full" || return 1
 
 	# Bridge
 
@@ -459,7 +459,7 @@ configure_network() {
 		uci set "wireless.$section.isolate=0" || return 1
 		uci set "wireless.$section.bridge_isolate=0" || return 1
 
-		# Disabled by default
+		# Keep disabled until the initial profile is configured
 
 		uci set "wireless.$section.disabled=1" || return 1
 
@@ -975,7 +975,9 @@ create_network() {
 
 	}
 
-	if ! configure_network "$network" "$ssid" "$password" "$radios" "$ip"; then
+	if ! configure_network "$network" "$ssid" "$password" "$radios" "$ip" ||
+		! valid_profile full ||
+		! configure_profile "$network" full; then
 
 		revert_changes
 		remove_backup
@@ -991,7 +993,7 @@ create_network() {
 	echo "OK"
 	echo "Network ID: $network"
 	echo "IP address: $ip"
-	echo "Profile: failsafe"
+	echo "Profile: full"
 
 	return 0
 }
