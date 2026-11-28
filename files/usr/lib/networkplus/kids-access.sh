@@ -392,6 +392,13 @@ configure_network() {
 	uci set "networkplus.$network.ssid=$ssid" || return 1
 	uci set "networkplus.$network.active_profile=failsafe" || return 1
 	uci set "networkplus.$network.default_profile=full" || return 1
+	# Default weekly schedule
+
+	local day
+
+	for day in mon tue wed thu fri sat sun; do
+		uci add_list "networkplus.$network.schedule_$day=0:full" || return 1
+	done
 
 	# Bridge
 
