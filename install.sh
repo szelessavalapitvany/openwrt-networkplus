@@ -123,7 +123,7 @@ check_system() {
 download_source() {
 	log "Downloading Network+"
 
-		wget -O "$TMP_DIR/networkplus.tar.gz" \
+	wget -O "$TMP_DIR/networkplus.tar.gz" \
 		"https://codeload.github.com/szelessavalapitvany/openwrt-networkplus/tar.gz/refs/heads/$BRANCH" ||
 		error "Download failed"
 
@@ -232,6 +232,22 @@ install_files() {
 		cp -p "$source" "$destination"
 
 		chown root:root "$destination"
+
+		# Set permissions independently of GitHub file modes
+
+		case "$relative" in
+			etc/init.d/*|\
+			usr/lib/networkplus/*.sh|\
+			usr/libexec/rpcd/networkplus|\
+			usr/libexec/rpcd/networkplus-kids|\
+			usr/libexec/rpcd/networkplus-wifi|\
+			usr/libexec/rpcd/networkplus-wireguard)
+				chmod 755 "$destination"
+				;;
+			*)
+				chmod 644 "$destination"
+				;;
+		esac
 
 		if ! grep -Fxq "$destination" "$MANIFEST"; then
 			printf '%s\n' "$destination" >> "$MANIFEST"
