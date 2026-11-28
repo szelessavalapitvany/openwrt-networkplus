@@ -362,7 +362,7 @@ return view.extend({
 
 		if (refreshNeeded) {
 			return self.refreshCurrentAfterAction().catch(function(error) {
-				console.error('Network+ Kids Wi-Fi expiry:', error);
+				console.error('Network+ Managed Wi-Fi expiry:', error);
 			});
 		}
 
@@ -723,7 +723,7 @@ return view.extend({
 			'type': 'text',
 			'class': 'cbi-input-text',
 			'maxlength': '32',
-			'placeholder': _('Kids Wi-Fi SSID')
+			'placeholder': _('Managed Wi-Fi SSID')
 		});
 
 		var password = this.createPasswordField('');
@@ -811,7 +811,7 @@ return view.extend({
 					.then(function() {
 
 						self.showSuccess(
-							_('Kids Wi-Fi network created successfully.')
+							_('Managed Wi-Fi network created successfully.')
 						);
 
 					})
@@ -850,7 +850,7 @@ return view.extend({
 
 		var buttons = E('span', {}, [cancelButton, ' ', createButton]);
 
-		ui.showModal(_('Create Kids Wi-Fi'), [
+		ui.showModal(_('Create Managed Wi-Fi'), [
 
 			E('p', {},
 				_('The network starts with the Full Access profile.')
@@ -955,7 +955,7 @@ return view.extend({
 							self.networkContainer.appendChild(
 
 								E('p', {},
-									_('No Kids Wi-Fi networks configured.')
+									_('No Managed Wi-Fi networks configured.')
 								)
 
 							);
@@ -963,7 +963,7 @@ return view.extend({
 						}
 
 						self.showSuccess(
-							_('Kids Wi-Fi network deleted successfully.')
+							_('Managed Wi-Fi network deleted successfully.')
 						);
 
 					})
@@ -990,7 +990,7 @@ return view.extend({
 
 		var buttons = E('span', {}, [cancelButton, ' ', deleteButton]);
 
-		ui.showModal(_('Delete Kids Wi-Fi'), [
+		ui.showModal(_('Delete Managed Wi-Fi'), [
 
 			E('p', {},
 				_('Are you sure you want to delete this network?')
@@ -2441,7 +2441,7 @@ return view.extend({
 			networkContainer.appendChild(
 
 				E('p', {},
-					_('No Kids Wi-Fi networks configured.')
+					_('No Managed Wi-Fi networks configured.')
 				)
 
 			);
@@ -2549,7 +2549,7 @@ return view.extend({
 				.catch(function(error) {
 
 					console.error(
-						'Network+ Kids Wi-Fi status:',
+						'Network+ Managed Wi-Fi status:',
 						error
 					);
 
@@ -2582,11 +2582,11 @@ return view.extend({
 
 			this.messageContainer,
 
-			E('h2', {}, _('Kids Wi-Fi')),
+			E('h2', {}, _('Managed Wi-Fi')),
 
 			E('div', {
 				'class': 'cbi-map-descr'
-			}, _('Manage separate Wi-Fi networks for children with weekly access schedules.')),
+			}, _('Manage separate Wi-Fi networks with weekly access schedules.')),
 
 			this.container
 
