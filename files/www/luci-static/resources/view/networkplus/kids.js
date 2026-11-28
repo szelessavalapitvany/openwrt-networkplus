@@ -362,7 +362,7 @@ return view.extend({
 
 		if (refreshNeeded) {
 			return self.refreshCurrentAfterAction().catch(function(error) {
-				console.error('Network+ Managed Wi-Fi expiry:', error);
+				console.error('Network+ Kids Wi-Fi expiry:', error);
 			});
 		}
 
@@ -696,6 +696,23 @@ return view.extend({
 
 	},
 
+	createProgressIndicator: function() {
+
+		var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
+			'<circle cx="12" cy="12" r="9" fill="none" stroke="#888" stroke-opacity="0.25" stroke-width="3"/>' +
+			'<path d="M12 3 A9 9 0 0 1 21 12" fill="none" stroke="#888" stroke-width="3" stroke-linecap="round">' +
+			'<animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.8s" repeatCount="indefinite"/>' +
+			'</path></svg>';
+
+		return E('img', {
+			'src': 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+			'alt': _('Loading...'),
+			'role': 'status',
+			'style': 'display:none;width:24px;height:24px;margin:0 0 0 auto;'
+		});
+
+	},
+
 	createNetwork: function(radios) {
 
 		var self = this;
@@ -706,7 +723,7 @@ return view.extend({
 			'type': 'text',
 			'class': 'cbi-input-text',
 			'maxlength': '32',
-			'placeholder': _('Managed Wi-Fi SSID')
+			'placeholder': _('Kids Wi-Fi SSID')
 		});
 
 		var password = this.createPasswordField('');
@@ -728,12 +745,7 @@ return view.extend({
 			'style': 'display:none;'
 		});
 
-		var progressBox = E('p', {
-			'class': 'spinning',
-			'style': 'display:none; margin:12px 0;',
-			'role': 'status',
-			'aria-live': 'polite'
-		}, _('Creating Managed Wi-Fi network. Please wait...'));
+		var progressBox = this.createProgressIndicator();
 
 		var cancelButton = E('button', {
 			'class': 'btn',
@@ -777,7 +789,8 @@ return view.extend({
 
 				createButton.disabled = true;
 				cancelButton.disabled = true;
-				progressBox.style.display = '';
+				buttons.style.display = 'none';
+				progressBox.style.display = 'block';
 
 				return callCreate(
 					name,
@@ -798,7 +811,7 @@ return view.extend({
 					.then(function() {
 
 						self.showSuccess(
-							_('Managed Wi-Fi network created successfully.')
+							_('Kids Wi-Fi network created successfully.')
 						);
 
 					})
@@ -827,6 +840,7 @@ return view.extend({
 						progressBox.style.display = 'none';
 						createButton.disabled = false;
 						cancelButton.disabled = false;
+						buttons.style.display = '';
 
 					});
 
@@ -834,15 +848,15 @@ return view.extend({
 
 		}, _('Create network'));
 
-		ui.showModal(_('Create Managed Wi-Fi'), [
+		var buttons = E('span', {}, [cancelButton, ' ', createButton]);
+
+		ui.showModal(_('Create Kids Wi-Fi'), [
 
 			E('p', {},
 				_('The network starts with the Full Access profile.')
 			),
 
 			errorBox,
-
-			progressBox,
 
 			E('div', {
 				'style': 'margin:12px 0;'
@@ -878,11 +892,9 @@ return view.extend({
 				'class': 'right'
 			}, [
 
-				cancelButton,
+				progressBox,
 
-				' ',
-
-				createButton
+				buttons
 
 			])
 
@@ -898,12 +910,7 @@ return view.extend({
 
 		this.clearMessage();
 
-		var progressBox = E('p', {
-			'class': 'spinning',
-			'style': 'display:none; margin:12px 0;',
-			'role': 'status',
-			'aria-live': 'polite'
-		}, _('Deleting Managed Wi-Fi network. Please wait...'));
+		var progressBox = this.createProgressIndicator();
 
 		var cancelButton = E('button', {
 			'class': 'btn',
@@ -923,7 +930,8 @@ return view.extend({
 
 				deleteButton.disabled = true;
 				cancelButton.disabled = true;
-				progressBox.style.display = '';
+				buttons.style.display = 'none';
+				progressBox.style.display = 'block';
 
 				return callDelete(network.id)
 
@@ -947,7 +955,7 @@ return view.extend({
 							self.networkContainer.appendChild(
 
 								E('p', {},
-									_('No Managed Wi-Fi networks configured.')
+									_('No Kids Wi-Fi networks configured.')
 								)
 
 							);
@@ -955,7 +963,7 @@ return view.extend({
 						}
 
 						self.showSuccess(
-							_('Managed Wi-Fi network deleted successfully.')
+							_('Kids Wi-Fi network deleted successfully.')
 						);
 
 					})
@@ -972,6 +980,7 @@ return view.extend({
 						progressBox.style.display = 'none';
 						deleteButton.disabled = false;
 						cancelButton.disabled = false;
+						buttons.style.display = '';
 
 					});
 
@@ -979,7 +988,9 @@ return view.extend({
 
 		}, _('Delete'));
 
-		ui.showModal(_('Delete Managed Wi-Fi'), [
+		var buttons = E('span', {}, [cancelButton, ' ', deleteButton]);
+
+		ui.showModal(_('Delete Kids Wi-Fi'), [
 
 			E('p', {},
 				_('Are you sure you want to delete this network?')
@@ -991,17 +1002,13 @@ return view.extend({
 
 			]),
 
-			progressBox,
-
 			E('div', {
 				'class': 'right'
 			}, [
 
-				cancelButton,
+				progressBox,
 
-				' ',
-
-				deleteButton
+				buttons
 
 			])
 
@@ -1904,6 +1911,8 @@ return view.extend({
 			'style': 'display:none;background:#e8f5e9;color:#216b32;border:1px solid #a5d6a7;'
 		});
 
+		var progressBox = this.createProgressIndicator();
+
 		var modifyButton = E('button', {
 			'class': 'btn cbi-button-positive',
 
@@ -1970,6 +1979,8 @@ return view.extend({
 
 				modifyButton.disabled = true;
 				deleteButton.disabled = true;
+				modifyButton.style.display = 'none';
+				progressBox.style.display = 'block';
 
 				return callModify.apply(null, args)
 
@@ -2019,6 +2030,8 @@ return view.extend({
 
 						modifyButton.disabled = false;
 						deleteButton.disabled = false;
+						progressBox.style.display = 'none';
+						modifyButton.style.display = '';
 
 					});
 
@@ -2126,6 +2139,8 @@ return view.extend({
 				'class': 'right',
 				'style': 'margin-top:16px;'
 			}, [
+
+				progressBox,
 
 				modifyButton
 
@@ -2426,7 +2441,7 @@ return view.extend({
 			networkContainer.appendChild(
 
 				E('p', {},
-					_('No Managed Wi-Fi networks configured.')
+					_('No Kids Wi-Fi networks configured.')
 				)
 
 			);
@@ -2534,7 +2549,7 @@ return view.extend({
 				.catch(function(error) {
 
 					console.error(
-						'Network+ Managed Wi-Fi status:',
+						'Network+ Kids Wi-Fi status:',
 						error
 					);
 
@@ -2567,11 +2582,11 @@ return view.extend({
 
 			this.messageContainer,
 
-			E('h2', {}, _('Managed Wi-Fi')),
+			E('h2', {}, _('Kids Wi-Fi')),
 
 			E('div', {
 				'class': 'cbi-map-descr'
-			}, _('Manage separate Wi-Fi networks with weekly access schedules.')),
+			}, _('Manage separate Wi-Fi networks for children with weekly access schedules.')),
 
 			this.container
 
