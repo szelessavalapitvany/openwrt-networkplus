@@ -1,0 +1,134 @@
+#!/bin/sh
+. /usr/share/libubox/jshn.sh
+. /lib/functions.sh
+WG_IF=np_wg0
+WG_TYPE=wireguard_np_wg0
+WG_DIR=/etc/wireguard/networkplus
+DDNS_HOST=""
+
+check_ddns() {
+	local enabled host ipv6 interface
+	config_get_bool enabled "$1" enabled 0
+	config_get_bool ipv6 "$1" use_ipv6 0
+	config_get host "$1" lookup_host
+	config_get interface "$1" interface
+	[ -z "$DDNS_HOST" ] && [ "$enabled" = 1 ] && [ "$ipv6" = 0 ] && [ "$interface" = wan ] || return 0
+	case "$host" in ''|yourhost.example.com|*[!a-zA-Z0-9.-]*) return 0;; esac
+	DDNS_HOST="$host"
+}
+
+get_ddns() {
+	DDNS_HOST=""
+	config_load ddns
+	config_foreach check_ddns service
+}
+
+check_package() {
+	if command -v apk >/dev/null 2>&1; then
+		if apk info -e "$1" >/dev/null 2>&1; then
+			json_add_boolean "$1" 1
+		else
+			json_add_boolean "$1" 0
+		fi
+	elif command -v opkg >/dev/null 2>&1; then
+		if opkg list-installed "$1" | grep -q "^$1 - "; then
+			json_add_boolean "$1" 1
+		else
+			json_add_boolean "$1" 0
+		fi
+	else
+		json_add_boolean "$1" 0
+	fi
+}
+
+owned_interface() {
+	[ "$(uci -q get network.$WG_IF.proto)" = wireguard ] && [ "$(uci -q get network.$WG_IF.np_managed)" = 1 ]
+}
+
+valid_client_id() {
+	case "$1" in np_wg_client*) ;; *) return 1;; esac
+	local n="${1#np_wg_client}"
+	case "$n" in ''|*[!0-9]*) return 1;; esac
+	[ "${#n}" -le 3 ] && [ "$n" -ge 1 ] && [ "$n" -le 253 ]
+}
+
+owned_client() {
+	owned_interface && valid_client_id "$1" && [ "$(uci -q get network.$1)" = "$WG_TYPE" ] && [ "$(uci -q get network.$1.np_managed)" = 1 ]
+}
+
+lock_network() {
+	mkdir -p /var/lock || return 1
+	exec 9>/var/lock/networkplus.lock || return 1
+	flock -n 9
+}
+
+get_status() {
+	get_ddns
+	json_init
+	json_add_object packages
+	local p
+	for p in kmod-wireguard wireguard-tools luci-proto-wireguard qrencode ddns-scripts luci-app-ddns jq; do check_package "$p"; done
+	json_close_object
+	json_add_string ddns_host "$DDNS_HOST"
+	if [ -n "$DDNS_HOST" ]; then json_add_boolean ddns_configured 1; else json_add_boolean ddns_configured 0; fi
+	if owned_interface; then
+		json_add_boolean wireguard_configured 1
+		if wg show "$WG_IF" >/dev/null 2>&1; then json_add_boolean wireguard_running 1; else json_add_boolean wireguard_running 0; fi
+		json_add_string port "$(uci -q get network.$WG_IF.listen_port)"
+		json_add_string address "$(uci -q get network.$WG_IF.addresses)"
+	else
+		json_add_boolean wireguard_configured 0
+		json_add_boolean wireguard_running 0
+		json_add_string port ""
+		json_add_string address ""
+	fi
+	json_add_string interface "$WG_IF"
+	json_dump
+}
+
+add_client() {
+	local section="$1" name public allowed disabled
+	owned_client "$section" || return 0
+	config_get name "$section" description "$section"
+	config_get public "$section" public_key
+	config_get allowed "$section" allowed_ips
+	config_get_bool disabled "$section" disabled 0
+	json_add_object ""
+	json_add_string id "$section"
+	json_add_string name "$name"
+	json_add_string public_key "$public"
+	json_add_string allowed_ips "$allowed"
+	json_add_boolean disabled "$disabled"
+	if [ -s "$WG_DIR/$section.conf" ]; then json_add_boolean has_config 1; else json_add_boolean has_config 0; fi
+	json_close_object
+}
+
+get_clients() {
+	config_load network
+	json_init
+	json_add_array clients
+	if owned_interface; then config_foreach add_client "$WG_TYPE"; fi
+	json_close_array
+	json_dump
+}
+
+. /usr/libexec/rpcd/networkplus-wireguard-export.sh
+. /usr/libexec/networkplus-wireguard-create.sh
+. /usr/libexec/rpcd/networkplus-wireguard-initialize.sh
+. /usr/libexec/networkplus-wireguard-manage.sh
+. /usr/libexec/networkplus-wireguard-toggle.sh
+
+case "$1" in
+	list) echo '{"status":{},"clients":{},"initialize":{"address":"","port":0},"qrcode":{"id":""},"download":{"id":""},"create":{"name":""},"rename":{"id":"","name":""},"delete":{"id":""},"enable":{"id":""},"disable":{"id":""}}';;
+	call)
+		case "$2" in
+			status) get_status;;
+			clients) get_clients;;
+			initialize) initialize_wireguard;;
+			enable|disable) toggle_client "$2";;
+			rename|delete) manage_client "$2";;
+			create) create_client;;
+			qrcode|download) export_client "$2";;
+			*) echo '{}';;
+		esac;;
+esac

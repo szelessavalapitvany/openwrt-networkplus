@@ -1,0 +1,378 @@
+msgid "IP address"
+msgstr "IP-cím"
+
+msgid "Access profile"
+msgstr "Hozzáférési profil"
+
+msgid "Access profiles"
+msgstr "Hozzáférési profilok"
+
+msgid "Actions"
+msgstr "Műveletek"
+
+msgid "Activate"
+msgstr "Aktiválás"
+
+msgid "Active"
+msgstr "Aktív"
+
+msgid "Active profile"
+msgstr "Aktív profil"
+
+msgid "Add port rule"
+msgstr "Portszabály hozzáadása"
+
+msgid "Add time"
+msgstr "Időpont hozzáadása"
+
+msgid "All associated network, DHCP and firewall settings will be removed."
+msgstr "Minden kapcsolódó hálózati, DHCP- és tűzfalbeállítás törlődik."
+
+msgid "All profiles can be modified. Built-in profiles and profiles in use cannot be deleted."
+msgstr "Minden profil módosítható. A beépített és használatban lévő profilok nem törölhetők."
+
+msgid "Allowed"
+msgstr "Engedélyezett"
+
+msgid "Are you sure you want to delete this network?"
+msgstr "Biztosan törli ezt a hálózatot?"
+
+msgid "Are you sure you want to delete this profile?"
+msgstr "Biztosan törli ezt a profilt?"
+
+msgid "Automatically return to the weekly schedule when the override expires."
+msgstr "A felülbírálás lejártakor automatikusan visszatér a heti időzítéshez."
+
+msgid "Blacklist"
+msgstr "Tiltólista"
+
+msgid "Blocked"
+msgstr "Tiltott"
+
+msgid "Built-in"
+msgstr "Beépített"
+
+msgid "Cancel"
+msgstr "Mégse"
+
+msgid "Cancel override"
+msgstr "Felülbírálás megszüntetése"
+
+msgid "Changes to active profiles are applied to all affected networks and may briefly interrupt connectivity."
+msgstr "Az aktív profilok módosításai minden érintett hálózatra érvényesek, és rövid időre megszakíthatják a kapcsolatot."
+
+msgid "Client isolation"
+msgstr "Kliensek elkülönítése"
+
+msgid "Copy"
+msgstr "Másolás"
+
+msgid "Create Kids Wi-Fi"
+msgstr "Gyermek Wi-Fi létrehozása"
+
+msgid "Create an isolated wireless network for guests with Internet access only."
+msgstr "Elkülönített vezeték nélküli hálózat létrehozása vendégek számára, kizárólag internet-hozzáféréssel."
+
+msgid "Create guest network"
+msgstr "Vendéghálózat létrehozása"
+
+msgid "Create network"
+msgstr "Hálózat létrehozása"
+
+msgid "Create profile"
+msgstr "Profil létrehozása"
+
+msgid "Creating guest network..."
+msgstr "Vendéghálózat létrehozása folyamatban..."
+
+msgid "DNS domain filtering includes subdomains. Encrypted DNS and direct IP access may bypass it."
+msgstr "A DNS-alapú tartományszűrés az altartományokra is kiterjed. Titkosított DNS vagy közvetlen IP-címes elérés megkerülheti a szűrést."
+
+msgid "Delete"
+msgstr "Törlés"
+
+msgid "Delete Kids Wi-Fi"
+msgstr "Gyermek Wi-Fi törlése"
+
+msgid "Delete guest network"
+msgstr "Vendéghálózat törlése"
+
+msgid "Delete profile"
+msgstr "Profil törlése"
+
+msgid "Deleting guest network..."
+msgstr "Vendéghálózat törlése folyamatban..."
+
+msgid "Destination"
+msgstr "Cél"
+
+msgid "Disabled"
+msgstr "Letiltva"
+
+msgid "Do you want to delete the guest Wi-Fi network?"
+msgstr "Biztosan törli a vendég Wi-Fi hálózatot?"
+
+msgid "Domains (one per line)"
+msgstr "Tartománynevek (soronként egy)"
+
+msgid "Domoticz Only"
+msgstr "Csak Domoticz"
+
+msgid "Duration (minutes)"
+msgstr "Időtartam (perc)"
+
+msgid "Duration must be between 1 and 10080 minutes."
+msgstr "Az időtartam 1 és 10080 perc közötti lehet."
+
+msgid "Enabled"
+msgstr "Engedélyezve"
+
+msgid "End of day"
+msgstr "Nap vége"
+
+msgid "Enter a valid port or ascending port range (1-65535)."
+msgstr "Adjon meg érvényes portot vagy növekvő porttartományt (1–65535)."
+
+msgid "Enter a valid profile name of up to 64 bytes."
+msgstr "Adjon meg érvényes, legfeljebb 64 bájtos profilnevet."
+
+msgid "Enter domain names without URL schemes or paths."
+msgstr "A tartományneveket protokoll-előtag és elérési út nélkül adja meg."
+
+msgid "Failed to create guest network."
+msgstr "Nem sikerült létrehozni a vendéghálózatot."
+
+msgid "Failed to delete guest network."
+msgstr "Nem sikerült törölni a vendéghálózatot."
+
+msgid "Failed to get network details"
+msgstr "Nem sikerült lekérdezni a hálózat adatait"
+
+msgid "Failed to get weekly schedule"
+msgstr "Nem sikerült lekérdezni a heti időzítést"
+
+msgid "Failed to load profiles"
+msgstr "Nem sikerült betölteni a profilokat"
+
+msgid "Filtering mode"
+msgstr "Szűrési mód"
+
+msgid "Frequency bands"
+msgstr "Frekvenciasávok"
+
+msgid "Friday"
+msgstr "Péntek"
+
+msgid "Full Access"
+msgstr "Teljes hozzáférés"
+
+msgid "General settings"
+msgstr "Általános beállítások"
+
+msgid "Guest Wi-Fi"
+msgstr "Vendég Wi-Fi"
+
+msgid "Hour"
+msgstr "Óra"
+
+msgid "In use"
+msgstr "Használatban"
+
+msgid "Inactive"
+msgstr "Inaktív"
+
+msgid "Internet"
+msgstr "Internet"
+
+msgid "Internet access"
+msgstr "Internet-hozzáférés"
+
+msgid "Invalid weekly schedule."
+msgstr "Érvénytelen heti időzítés."
+
+msgid "Kids Wi-Fi"
+msgstr "Gyermek Wi-Fi"
+
+msgid "Kids Wi-Fi SSID"
+msgstr "Gyermek Wi-Fi hálózatnév (SSID)"
+
+msgid "Kids Wi-Fi network created successfully."
+msgstr "A gyermek Wi-Fi hálózat sikeresen létrejött."
+
+msgid "Kids Wi-Fi network deleted successfully."
+msgstr "A gyermek Wi-Fi hálózat sikeresen törölve."
+
+msgid "LAN"
+msgstr "Helyi hálózat (LAN)"
+
+msgid "Legacy Domoticz access may still apply unless port whitelist mode is selected."
+msgstr "A korábbi Domoticz-hozzáférési szabály továbbra is érvényes lehet, kivéve portengedélyezési lista használatakor."
+
+msgid "Loading network settings..."
+msgstr "Hálózati beállítások betöltése..."
+
+msgid "Loading..."
+msgstr "Betöltés..."
+
+msgid "Local network access"
+msgstr "Helyi hálózati hozzáférés"
+
+msgid "Manage separate Wi-Fi networks for children with weekly access schedules."
+msgstr "Külön gyermek Wi-Fi hálózatok kezelése heti hozzáférési időzítéssel."
+
+msgid "Minute"
+msgstr "Perc"
+
+msgid "Modify"
+msgstr "Módosítás"
+
+msgid "Monday"
+msgstr "Hétfő"
+
+msgid "Network access"
+msgstr "Hálózati hozzáférés"
+
+msgid "Network and schedule modified successfully."
+msgstr "A hálózat és az időzítés sikeresen módosítva."
+
+msgid "Network name (SSID)"
+msgstr "Hálózat neve (SSID)"
+
+msgid "Network+"
+msgstr "Network+"
+
+msgid "No Kids Wi-Fi networks configured."
+msgstr "Nincs beállított gyermek Wi-Fi hálózat."
+
+msgid "None"
+msgstr "Nincs"
+
+msgid "Operation failed"
+msgstr "A művelet sikertelen"
+
+msgid "Override profile"
+msgstr "Felülbírálási profil"
+
+msgid "Parameter"
+msgstr "Paraméter"
+
+msgid "Password"
+msgstr "Jelszó"
+
+msgid "Please enter a network name."
+msgstr "Adja meg a hálózat nevét."
+
+msgid "Please enter an SSID."
+msgstr "Adja meg a hálózat nevét (SSID)."
+
+msgid "Please select at least one frequency band."
+msgstr "Válasszon legalább egy frekvenciasávot."
+
+msgid "Please wait"
+msgstr "Kérem várjon"
+
+msgid "Port filtering"
+msgstr "Portszűrés"
+
+msgid "Port or range"
+msgstr "Port vagy porttartomány"
+
+msgid "Profile deleted successfully."
+msgstr "A profil sikeresen törölve."
+
+msgid "Profile name"
+msgstr "Profil neve"
+
+msgid "Profile saved successfully."
+msgstr "A profil sikeresen mentve."
+
+msgid "Protocol"
+msgstr "Protokoll"
+
+msgid "Remaining time"
+msgstr "Hátralévő idő"
+
+msgid "Remote Access"
+msgstr "Távoli hozzáférés"
+
+msgid "Router"
+msgstr "Router"
+
+msgid "Router administration"
+msgstr "Router adminisztráció"
+
+msgid "SSID"
+msgstr "SSID"
+
+msgid "Safety lock"
+msgstr "Biztonsági zárolás"
+
+msgid "Saturday"
+msgstr "Szombat"
+
+msgid "Show password"
+msgstr "Jelszó megjelenítése"
+
+msgid "Status"
+msgstr "Állapot"
+
+msgid "Sunday"
+msgstr "Vasárnap"
+
+msgid "TCP and UDP"
+msgstr "TCP és UDP"
+
+msgid "Temporary override"
+msgstr "Ideiglenes felülbírálás"
+
+msgid "The network name must not exceed 32 bytes."
+msgstr "A hálózat neve legfeljebb 32 bájt lehet."
+
+msgid "The network remains disabled until a valid weekly schedule is saved or a temporary override is activated."
+msgstr "A hálózat letiltva marad, amíg érvényes heti időzítést nem ment, vagy ideiglenes felülbírálást nem aktivál."
+
+msgid "The password must contain between 8 and 63 bytes."
+msgstr "A jelszónak 8–63 bájt hosszúnak kell lennie."
+
+msgid "Thursday"
+msgstr "Csütörtök"
+
+msgid "Tuesday"
+msgstr "Kedd"
+
+msgid "URL filtering"
+msgstr "URL-szűrés"
+
+msgid "Unavailable"
+msgstr "Nem elérhető"
+
+msgid "Unknown"
+msgstr "Ismeretlen"
+
+msgid "Value"
+msgstr "Érték"
+
+msgid "Waiting for profile application"
+msgstr "Várakozás a profil alkalmazására"
+
+msgid "Wednesday"
+msgstr "Szerda"
+
+msgid "Weekly schedule"
+msgstr "Heti időzítés"
+
+msgid "Whitelist"
+msgstr "Engedélyezési lista"
+
+msgid "Whitelist allows only listed ports, including explicit exceptions to Internet or LAN restrictions. Blacklist subtracts from general access. Router administration remains blocked."
+msgstr "Az engedélyezési lista kizárólag a felsorolt portokat engedélyezi, beleértve az internet- vagy LAN-korlátozások alóli kifejezett kivételeket. A tiltólista az általános hozzáférésből zárja ki a megadott portokat. A router adminisztrációs felülete továbbra is tiltott."
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Wi-Fi status"
+msgstr "Wi-Fi állapota"
+
+msgid "WireGuard VPN"
+msgstr "WireGuard VPN"
+

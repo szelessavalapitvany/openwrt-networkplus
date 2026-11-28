@@ -1,0 +1,48 @@
+{
+	"admin/networkplus": {
+		"title": "Network+",
+		"order": 65,
+		"action": {
+			"type": "firstchild"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-networkplus"
+			]
+		}
+	},
+	"admin/networkplus/access": {
+		"title": "Remote Access",
+		"order": 10,
+		"action": {
+			"type": "view",
+			"path": "networkplus/access"
+		}
+	},
+	"admin/networkplus/guest": {
+		"title": "Guest Wi-Fi",
+		"order": 30,
+		"action": {
+			"type": "view",
+			"path": "networkplus/guest"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-networkplus-wifi"
+			]
+		}
+	},
+	"admin/networkplus/kids": {
+		"title": "Kids Wi-Fi",
+		"order": 40,
+		"action": {
+			"type": "view",
+			"path": "networkplus/kids"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-networkplus-kids"
+			]
+		}
+	}
+}

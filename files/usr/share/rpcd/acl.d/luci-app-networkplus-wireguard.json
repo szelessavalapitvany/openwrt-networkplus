@@ -1,0 +1,27 @@
+{
+	"luci-app-networkplus-wireguard": {
+		"description": "Manage Network+ WireGuard VPN",
+		"read": {
+			"ubus": {
+				"networkplus-wireguard": [
+					"status",
+					"clients"
+				]
+			}
+		},
+		"write": {
+			"ubus": {
+				"networkplus-wireguard": [
+					"initialize",
+					"qrcode",
+					"download",
+					"create",
+					"rename",
+					"delete",
+					"enable",
+					"disable"
+				]
+			}
+		}
+	}
+}

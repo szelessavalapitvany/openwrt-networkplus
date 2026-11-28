@@ -1,0 +1,87 @@
+#!/bin/sh
+
+. /usr/share/libubox/jshn.sh
+
+SCRIPT="/usr/lib/networkplus/wifi-access.sh"
+
+case "$1" in
+	list)
+		echo '{
+			"radios": {},
+			"status": {},
+			"create": {
+				"ssid": "string",
+				"password": "string",
+				"radios": "string"
+			},
+			"delete": {}
+		}'
+		;;
+
+	call)
+		case "$2" in
+			radios)
+				json_init
+				json_add_array "radios"
+
+				while read -r radio band disabled; do
+
+					[ -n "$radio" ] || continue
+
+					json_add_object ""
+					json_add_string "radio" "$radio"
+					json_add_string "band" "$band"
+					json_add_boolean "disabled" "$disabled"
+					json_close_object
+
+				done <<EOF
+$(sh "$SCRIPT" radios)
+EOF
+
+				json_close_array
+				json_dump
+				;;
+
+			status)
+				sh "$SCRIPT" status guest
+				;;
+
+			create)
+				read -r input
+				json_load "$input"
+
+				json_get_var ssid ssid
+				json_get_var password password
+				json_get_var radios radios
+
+				json_init
+
+				if result="$(sh "$SCRIPT" create guest "$ssid" "$password" "$radios" 2>&1)"; then
+					json_add_boolean "success" 1
+				else
+					json_add_boolean "success" 0
+				fi
+
+				json_add_string "message" "$result"
+				json_dump
+				;;
+
+			delete)
+				json_init
+
+				if result="$(sh "$SCRIPT" delete guest 2>&1)"; then
+					json_add_boolean "success" 1
+				else
+					json_add_boolean "success" 0
+				fi
+
+				json_add_string "message" "$result"
+				json_dump
+				;;
+
+			*)
+				echo '{"success":false,"message":"Invalid method"}'
+				;;
+		esac
+		;;
+esac

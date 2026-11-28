@@ -1,0 +1,615 @@
+#!/bin/sh
+
+set -f
+
+. /usr/share/libubox/jshn.sh
+
+KIDS_SCRIPT="/usr/lib/networkplus/kids-access.sh"
+WIFI_SCRIPT="/usr/lib/networkplus/wifi-access.sh"
+SCHEDULE_SCRIPT="/usr/lib/networkplus/kids-schedule.sh"
+SCHEDULER_SCRIPT="/usr/lib/networkplus/kids-scheduler.sh"
+PROFILES_SCRIPT="/usr/lib/networkplus/kids-profiles.sh"
+
+send_result() {
+	local success message
+
+	success="$1"
+	message="$2"
+
+	json_init
+
+	json_add_boolean "success" "$success"
+	json_add_string "message" "$message"
+
+	json_dump
+}
+
+run_command() {
+	local result status
+
+	result="$("$@" 2>&1)"
+	status="$?"
+
+	if [ "$status" -eq 0 ]; then
+
+		send_result 1 "$result"
+
+	else
+
+		send_result 0 "$result"
+
+	fi
+}
+
+run_json_command() {
+	local result
+
+	if result="$("$@" 2>&1)"; then
+
+		printf '%s\n' "$result"
+
+	else
+
+		send_result 0 "$result"
+
+	fi
+}
+
+get_profiles() {
+
+	run_json_command sh "$PROFILES_SCRIPT" list
+}
+
+get_profile_details() {
+	local profile
+
+	profile="$1"
+
+	run_json_command sh "$PROFILES_SCRIPT" get "$profile"
+}
+
+create_profile() {
+
+	run_json_command sh "$PROFILES_SCRIPT" create "$@"
+}
+
+modify_profile() {
+
+	run_command sh "$PROFILES_SCRIPT" modify "$@"
+}
+
+delete_profile() {
+
+	run_command sh "$PROFILES_SCRIPT" delete "$1"
+}
+
+get_radios() {
+	local radio band disabled
+
+	json_init
+
+	json_add_array "radios"
+
+	while read -r radio band disabled; do
+
+		[ -n "$radio" ] || continue
+
+		json_add_object ""
+
+		json_add_string "id" "$radio"
+		json_add_string "band" "$band"
+
+		if [ "$disabled" = "1" ]; then
+
+			json_add_boolean "disabled" 1
+
+		else
+
+			json_add_boolean "disabled" 0
+
+		fi
+
+		json_close_object
+
+	done <<EOF
+$(sh "$WIFI_SCRIPT" radios)
+EOF
+
+	json_close_array
+
+	json_dump
+}
+
+get_details() {
+	local network result
+
+	network="$1"
+
+	if result="$(sh "$KIDS_SCRIPT" details "$network" 2>&1)"; then
+
+		printf '%s\n' "$result"
+
+	else
+
+		send_result 0 "$result"
+
+	fi
+}
+
+get_schedule() {
+	local network result
+
+	network="$1"
+
+	if result="$(sh "$SCHEDULE_SCRIPT" get "$network" 2>&1)"; then
+
+		printf '%s\n' "$result"
+
+	else
+
+		send_result 0 "$result"
+
+	fi
+}
+
+get_current() {
+	local result
+
+	if result="$(sh "$SCHEDULE_SCRIPT" current 2>&1)"; then
+
+		printf '%s\n' "$result"
+
+	else
+
+		send_result 0 "$result"
+
+	fi
+}
+
+apply_scheduler() {
+	local result
+
+	if ! result="$(sh "$SCHEDULER_SCRIPT" check 2>&1)"; then
+
+		send_result 0 "Configuration saved, but profile application failed: $result"
+
+		return 1
+
+	fi
+
+	return 0
+}
+
+save_schedule() {
+	local result
+
+	if ! result="$(sh "$SCHEDULE_SCRIPT" save "$@" 2>&1)"; then
+
+		send_result 0 "$result"
+
+		return
+
+	fi
+
+	apply_scheduler || return
+
+	send_result 1 "OK"
+}
+
+modify_network() {
+	local network ssid password radios result
+
+	network="$1"
+	ssid="$2"
+	password="$3"
+	radios="$4"
+
+	shift 4
+
+	if ! result="$(sh "$KIDS_SCRIPT" modify "$network" "$ssid" "$password" "$radios" 2>&1)"; then
+
+		send_result 0 "$result"
+
+		return
+
+	fi
+
+	if ! result="$(sh "$SCHEDULE_SCRIPT" save "$network" "$@" 2>&1)"; then
+
+		send_result 0 "Network modified, but schedule could not be saved: $result"
+
+		return
+
+	fi
+
+	apply_scheduler || return
+
+	send_result 1 "OK"
+}
+
+set_override() {
+	local network profile duration result
+
+	network="$1"
+	profile="$2"
+	duration="$3"
+
+	if ! result="$(sh "$SCHEDULE_SCRIPT" override "$network" "$profile" "$duration" 2>&1)"; then
+
+		send_result 0 "$result"
+
+		return
+
+	fi
+
+	apply_scheduler || return
+
+	send_result 1 "OK"
+}
+
+cancel_override() {
+	local network result
+
+	network="$1"
+
+	if ! result="$(sh "$SCHEDULE_SCRIPT" cancel_override "$network" 2>&1)"; then
+
+		send_result 0 "$result"
+
+		return
+
+	fi
+
+	apply_scheduler || return
+
+	send_result 1 "OK"
+}
+
+case "$1" in
+
+	list)
+
+		json_init
+
+		json_add_object "status"
+		json_close_object
+
+		json_add_object "profiles"
+		json_close_object
+
+		json_add_object "profile_details"
+			json_add_string "profile" ""
+		json_close_object
+
+		json_add_object "profile_create"
+			json_add_string "name" ""
+			json_add_int "wifi" 1
+			json_add_string "internet" ""
+			json_add_string "lan" ""
+			json_add_string "url_filter" ""
+			json_add_string "url_list" ""
+			json_add_string "port_filter" ""
+			json_add_string "port_list" ""
+		json_close_object
+
+		json_add_object "profile_modify"
+			json_add_string "profile" ""
+			json_add_string "name" ""
+			json_add_int "wifi" 1
+			json_add_string "internet" ""
+			json_add_string "lan" ""
+			json_add_string "url_filter" ""
+			json_add_string "url_list" ""
+			json_add_string "port_filter" ""
+			json_add_string "port_list" ""
+		json_close_object
+
+		json_add_object "profile_delete"
+			json_add_string "profile" ""
+		json_close_object
+
+		json_add_object "radios"
+		json_close_object
+
+		json_add_object "create"
+			json_add_string "ssid" ""
+			json_add_string "password" ""
+			json_add_string "radios" ""
+		json_close_object
+
+		json_add_object "profile"
+			json_add_string "network" ""
+			json_add_string "profile" ""
+		json_close_object
+
+		json_add_object "delete"
+			json_add_string "network" ""
+		json_close_object
+
+		json_add_object "details"
+			json_add_string "network" ""
+		json_close_object
+
+		json_add_object "schedule"
+			json_add_string "network" ""
+		json_close_object
+
+		json_add_object "save_schedule"
+			json_add_string "network" ""
+			json_add_string "mon" ""
+			json_add_string "tue" ""
+			json_add_string "wed" ""
+			json_add_string "thu" ""
+			json_add_string "fri" ""
+			json_add_string "sat" ""
+			json_add_string "sun" ""
+		json_close_object
+
+		json_add_object "modify"
+			json_add_string "network" ""
+			json_add_string "ssid" ""
+			json_add_string "password" ""
+			json_add_string "radios" ""
+			json_add_string "mon" ""
+			json_add_string "tue" ""
+			json_add_string "wed" ""
+			json_add_string "thu" ""
+			json_add_string "fri" ""
+			json_add_string "sat" ""
+			json_add_string "sun" ""
+		json_close_object
+
+		json_add_object "current"
+		json_close_object
+
+		json_add_object "override"
+			json_add_string "network" ""
+			json_add_string "profile" ""
+			json_add_int "duration" 0
+		json_close_object
+
+		json_add_object "cancel_override"
+			json_add_string "network" ""
+		json_close_object
+
+		json_dump
+
+		;;
+
+	call)
+
+		read -r input
+
+		json_load "$input" || exit 1
+
+		case "$2" in
+
+			status)
+
+				sh "$KIDS_SCRIPT" status
+
+				;;
+
+			profiles)
+
+				get_profiles
+
+				;;
+
+			profile_details)
+
+				json_get_var profile profile
+
+				get_profile_details "$profile"
+
+				;;
+
+			profile_create)
+
+				json_get_var name name
+				json_get_var wifi wifi
+				json_get_var internet internet
+				json_get_var lan lan
+				json_get_var url_filter url_filter
+				json_get_var url_list url_list
+				json_get_var port_filter port_filter
+				json_get_var port_list port_list
+
+				create_profile \
+					"$name" \
+					"$wifi" \
+					"$internet" \
+					"$lan" \
+					"$url_filter" \
+					"$url_list" \
+					"$port_filter" \
+					"$port_list"
+
+				;;
+
+			profile_modify)
+
+				json_get_var profile profile
+				json_get_var name name
+				json_get_var wifi wifi
+				json_get_var internet internet
+				json_get_var lan lan
+				json_get_var url_filter url_filter
+				json_get_var url_list url_list
+				json_get_var port_filter port_filter
+				json_get_var port_list port_list
+
+				modify_profile \
+					"$profile" \
+					"$name" \
+					"$wifi" \
+					"$internet" \
+					"$lan" \
+					"$url_filter" \
+					"$url_list" \
+					"$port_filter" \
+					"$port_list"
+
+				;;
+
+			profile_delete)
+
+				json_get_var profile profile
+
+				delete_profile "$profile"
+
+				;;
+
+			radios)
+
+				get_radios
+
+				;;
+
+			create)
+
+				json_get_var ssid ssid
+				json_get_var password password
+				json_get_var radios radios
+
+				run_command sh "$KIDS_SCRIPT" create \
+					"$ssid" \
+					"$password" \
+					"$radios"
+
+				;;
+
+			profile)
+
+				json_get_var network network
+				json_get_var profile profile
+
+				run_command sh "$KIDS_SCRIPT" profile \
+					"$network" \
+					"$profile"
+
+				;;
+
+			delete)
+
+				json_get_var network network
+
+				run_command sh "$KIDS_SCRIPT" delete \
+					"$network"
+
+				;;
+
+			details)
+
+				json_get_var network network
+
+				get_details "$network"
+
+				;;
+
+			schedule)
+
+				json_get_var network network
+
+				get_schedule "$network"
+
+				;;
+
+			save_schedule)
+
+				json_get_var network network
+
+				json_get_var mon mon
+				json_get_var tue tue
+				json_get_var wed wed
+				json_get_var thu thu
+				json_get_var fri fri
+				json_get_var sat sat
+				json_get_var sun sun
+
+				save_schedule \
+					"$network" \
+					"$mon" \
+					"$tue" \
+					"$wed" \
+					"$thu" \
+					"$fri" \
+					"$sat" \
+					"$sun"
+
+				;;
+
+			modify)
+
+				json_get_var network network
+				json_get_var ssid ssid
+				json_get_var password password
+				json_get_var radios radios
+
+				json_get_var mon mon
+				json_get_var tue tue
+				json_get_var wed wed
+				json_get_var thu thu
+				json_get_var fri fri
+				json_get_var sat sat
+				json_get_var sun sun
+
+				modify_network \
+					"$network" \
+					"$ssid" \
+					"$password" \
+					"$radios" \
+					"$mon" \
+					"$tue" \
+					"$wed" \
+					"$thu" \
+					"$fri" \
+					"$sat" \
+					"$sun"
+
+				;;
+
+			current)
+
+				get_current
+
+				;;
+
+			override)
+
+				json_get_var network network
+				json_get_var profile profile
+				json_get_var duration duration
+
+				set_override \
+					"$network" \
+					"$profile" \
+					"$duration"
+
+				;;
+
+			cancel_override)
+
+				json_get_var network network
+
+				cancel_override "$network"
+
+				;;
+
+			*)
+
+				send_result 0 "Unknown method"
+
+				;;
+
+		esac
+
+		;;
+
+	*)
+
+		exit 1
+
+		;;
+
+esac

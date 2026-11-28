@@ -1,0 +1,46 @@
+table inet networkplus {
+	chain kids_input {
+	}
+
+	chain kids_forward {
+	}
+
+	chain kids_output {
+	}
+
+	chain kids_dns {
+	}
+
+	chain prerouting {
+		type nat hook prerouting priority -110; policy accept;
+	}
+
+	chain input {
+		type filter hook input priority -10; policy accept;
+	}
+
+	chain forward {
+		type filter hook forward priority -10; policy accept;
+	}
+
+	chain output {
+		type filter hook output priority -10; policy accept;
+	}
+}
+
+flush chain inet networkplus prerouting
+flush chain inet networkplus input
+flush chain inet networkplus forward
+flush chain inet networkplus output
+
+add rule inet networkplus prerouting jump kids_dns
+
+add rule inet networkplus input jump kids_input
+add rule inet networkplus input iifname "br-np-kids*" counter drop
+
+add rule inet networkplus forward jump kids_forward
+add rule inet networkplus forward iifname "br-np-kids*" counter drop
+add rule inet networkplus forward oifname "br-np-kids*" counter drop
+
+add rule inet networkplus output jump kids_output
+add rule inet networkplus output oifname "br-np-kids*" counter drop

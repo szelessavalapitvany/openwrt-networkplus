@@ -1,0 +1,35 @@
+#!/bin/sh /etc/rc.common
+
+START=99
+STOP=10
+
+FIREWALL_SCRIPT="/usr/lib/networkplus/kids-firewall.sh"
+LOCK_FILE="/var/lock/networkplus.lock"
+
+apply_profiles() {
+	mkdir -p /var/lock || return 1
+
+	if flock "$LOCK_FILE" sh "$FIREWALL_SCRIPT" apply; then
+
+		logger -t networkplus "Kids firewall profiles applied"
+
+		return 0
+
+	fi
+
+	logger -t networkplus -p daemon.err "Failed to apply kids firewall profiles"
+
+	return 1
+}
+
+start() {
+	apply_profiles
+}
+
+reload() {
+	apply_profiles
+}
+
+stop() {
+	return 0
+}

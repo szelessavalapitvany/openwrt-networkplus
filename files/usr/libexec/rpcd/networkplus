@@ -1,0 +1,66 @@
+#!/bin/sh
+
+. /usr/share/libubox/jshn.sh
+
+SCRIPT="/usr/lib/networkplus/remote-access.sh"
+
+case "$1" in
+	list)
+		echo '{
+			"status": {},
+			"enable": {"service": "string"},
+			"disable": {"service": "string"}
+		}'
+		;;
+
+	call)
+		case "$2" in
+			status)
+				json_init
+
+				for service in luci ssh domoticz; do
+					port="$(sh "$SCRIPT" port "$service")"
+					status="$(sh "$SCRIPT" status "$service")"
+
+					json_add_object "$service"
+					json_add_string "port" "$port"
+					json_add_string "status" "$status"
+					json_close_object
+				done
+
+				json_dump
+				;;
+
+			enable|disable)
+				read -r input
+				json_load "$input"
+				json_get_var service service
+
+				json_init
+
+				case "$service" in
+					luci|ssh|domoticz)
+						if result="$(sh "$SCRIPT" "$2" "$service" 2>&1)"; then
+							json_add_boolean "success" 1
+						else
+							json_add_boolean "success" 0
+						fi
+
+						json_add_string "message" "$result"
+						;;
+
+					*)
+						json_add_boolean "success" 0
+						json_add_string "message" "Invalid service"
+						;;
+				esac
+
+				json_dump
+				;;
+
+			*)
+				echo '{"success":false,"message":"Invalid method"}'
+				;;
+		esac
+		;;
+esac

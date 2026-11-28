@@ -1,0 +1,21 @@
+{
+	"luci-app-networkplus-wifi": {
+		"description": "Manage Network+ Wi-Fi networks",
+		"read": {
+			"ubus": {
+				"networkplus-wifi": [
+					"radios",
+					"status"
+				]
+			}
+		},
+		"write": {
+			"ubus": {
+				"networkplus-wifi": [
+					"create",
+					"delete"
+				]
+			}
+		}
+	}
+}

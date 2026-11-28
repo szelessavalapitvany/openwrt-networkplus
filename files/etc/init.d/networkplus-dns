@@ -1,0 +1,42 @@
+#!/bin/sh /etc/rc.common
+
+START=98
+STOP=10
+USE_PROCD=1
+
+DNS_SCRIPT="/usr/lib/networkplus/kids-dns.sh"
+DNS_DIR="/var/run/networkplus-dns"
+
+start_service() {
+	local config_file instance
+
+	sh "$DNS_SCRIPT" generate || return 1
+
+	for config_file in "$DNS_DIR"/np_kids*.conf; do
+
+		[ -f "$config_file" ] || continue
+
+		instance="${config_file##*/}"
+		instance="${instance%.conf}"
+
+		procd_open_instance "$instance"
+
+		procd_set_param command /usr/sbin/dnsmasq
+		procd_append_param command --keep-in-foreground
+		procd_append_param command --conf-file="$config_file"
+
+		procd_set_param respawn 3600 5 5
+		procd_set_param file "$config_file"
+		procd_set_param stdout 1
+		procd_set_param stderr 1
+
+		procd_close_instance
+
+	done
+}
+
+reload_service() {
+
+	stop
+	start
+}

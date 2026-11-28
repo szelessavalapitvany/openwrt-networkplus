@@ -1,0 +1,34 @@
+{
+	"luci-app-networkplus-kids": {
+		"description": "Manage Network+ Kids Wi-Fi",
+		"read": {
+			"ubus": {
+				"networkplus-kids": [
+					"status",
+					"profiles",
+					"profile_details",
+					"radios",
+					"schedule",
+					"current"
+				]
+			}
+		},
+		"write": {
+			"ubus": {
+				"networkplus-kids": [
+					"create",
+					"profile",
+					"delete",
+					"details",
+					"modify",
+					"save_schedule",
+					"override",
+					"cancel_override",
+					"profile_create",
+					"profile_modify",
+					"profile_delete"
+				]
+			}
+		}
+	}
+}

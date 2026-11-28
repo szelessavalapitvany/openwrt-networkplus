@@ -1,0 +1,4 @@
+#!/bin/sh
+# Standalone Network+: initialization is an explicit LuCI action.
+# Never create or modify any VPN configuration at first boot.
+exit 0

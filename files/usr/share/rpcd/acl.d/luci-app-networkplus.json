@@ -1,0 +1,20 @@
+{
+	"luci-app-networkplus": {
+		"description": "Grant access to Network+",
+		"read": {
+			"ubus": {
+				"networkplus": [
+					"status"
+				]
+			}
+		},
+		"write": {
+			"ubus": {
+				"networkplus": [
+					"enable",
+					"disable"
+				]
+			}
+		}
+	}
+}
