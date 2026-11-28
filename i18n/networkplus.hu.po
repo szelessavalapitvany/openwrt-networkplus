@@ -432,3 +432,11 @@ msgstr "Nem sikerült módosítani a tűzfalszabályt."
 
 msgid "The corresponding firewall rule will be deleted."
 msgstr "A hozzá tartozó tűzfalszabály törlésre kerül."
+msgid "Creating Kids Wi-Fi network. Please wait..."
+msgstr "A Gyermek Wi-Fi hálózat létrehozása folyamatban van. Kérjük, várjon..."
+
+msgid "The network starts with the Full Access profile."
+msgstr "A hálózat a Teljes hozzáférés profillal indul."
+
+msgid "Deleting Kids Wi-Fi network. Please wait..."
+msgstr "A Gyermek Wi-Fi hálózat törlése folyamatban van. Kérjük, várjon..."
