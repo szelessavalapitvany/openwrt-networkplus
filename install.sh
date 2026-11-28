@@ -123,8 +123,8 @@ check_system() {
 download_source() {
 	log "Downloading Network+"
 
-	wget -O "$TMP_DIR/networkplus.tar.gz" \
-		"$REPO/archive/refs/heads/$BRANCH.tar.gz" ||
+		wget -O "$TMP_DIR/networkplus.tar.gz" \
+		"https://codeload.github.com/szelessavalapitvany/openwrt-networkplus/tar.gz/refs/heads/$BRANCH" ||
 		error "Download failed"
 
 	tar -xzf "$TMP_DIR/networkplus.tar.gz" -C "$TMP_DIR" ||
