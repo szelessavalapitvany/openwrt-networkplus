@@ -3,6 +3,7 @@
 'require rpc';
 'require ui';
 'require dom';
+'require poll';
 
 var callStatus = rpc.declare({
 	object: 'networkplus-kids',
@@ -509,29 +510,27 @@ return view.extend({
 		if (this.currentRequest)
 			return this.currentRequest;
 
-		var timer;
-		var request = Promise.race([
-			callCurrent(),
-			new Promise(function(resolve, reject) {
-				timer = setTimeout(function() {
-					reject(new Error('Current status RPC timeout'));
-				}, 15000);
-			})
-		]).then(function(networks) {
-			if (!Array.isArray(networks))
-				throw new Error('Invalid current status response');
-			networks.forEach(function(current) {
-				self.updateCurrentState(current);
-			});
-			return networks;
-		}).finally(function() {
-			clearTimeout(timer);
-			if (self.currentRequest === request)
-				self.currentRequest = null;
-		});
+		this.currentRequest = callCurrent()
 
-		this.currentRequest = request;
-		return request;
+			.then(function(networks) {
+
+				networks.forEach(function(current) {
+
+					self.updateCurrentState(current);
+
+				});
+
+				return networks;
+
+			})
+
+			.finally(function() {
+
+				self.currentRequest = null;
+
+			});
+
+		return this.currentRequest;
 
 	},
 
@@ -729,6 +728,13 @@ return view.extend({
 			'style': 'display:none;'
 		});
 
+		var progressBox = E('p', {
+			'class': 'spinning',
+			'style': 'display:none; margin:12px 0;',
+			'role': 'status',
+			'aria-live': 'polite'
+		}, _('Creating Kids Wi-Fi network. Please wait...'));
+
 		var cancelButton = E('button', {
 			'class': 'btn',
 
@@ -771,6 +777,7 @@ return view.extend({
 
 				createButton.disabled = true;
 				cancelButton.disabled = true;
+				progressBox.style.display = '';
 
 				return callCreate(
 					name,
@@ -817,6 +824,7 @@ return view.extend({
 
 					.finally(function() {
 
+						progressBox.style.display = 'none';
 						createButton.disabled = false;
 						cancelButton.disabled = false;
 
@@ -829,10 +837,12 @@ return view.extend({
 		ui.showModal(_('Create Kids Wi-Fi'), [
 
 			E('p', {},
-				_('The network remains disabled until a valid weekly schedule is saved or a temporary override is activated.')
+				_('The network starts with the Full Access profile.')
 			),
 
 			errorBox,
+
+			progressBox,
 
 			E('div', {
 				'style': 'margin:12px 0;'
@@ -2363,15 +2373,7 @@ return view.extend({
 
 	refreshProfileListIfChanged: function() {
 		var self = this;
-		var timer;
-		return Promise.race([
-			callProfiles(),
-			new Promise(function(resolve, reject) {
-				timer = setTimeout(function() {
-					reject(new Error('Profiles RPC timeout'));
-				}, 15000);
-			})
-		]).finally(function() { clearTimeout(timer); }).then(function(profiles) {
+		return callProfiles().then(function(profiles) {
 			if (!Array.isArray(profiles) || !profiles.some(function(p) { return p.id === 'full'; })) throw new Error(_('Failed to load profiles'));
 			if (JSON.stringify(self.profiles) === JSON.stringify(profiles)) return;
 			self.profiles.splice.apply(self.profiles, [0, self.profiles.length].concat(profiles));
@@ -2496,46 +2498,59 @@ return view.extend({
 
 		]);
 
-		['countdownTimer', 'statusTimer', 'profilesTimer'].forEach(function(key) {
-			if (self[key] != null)
-				clearInterval(self[key]);
-		});
+		if (this.statusPoll)
+			poll.remove(this.statusPoll);
 
-		var timerContainer = this.container;
-		function startTimer(key, delay, callback) {
-			var timer = setInterval(function() {
-				if (!timerContainer.isConnected || self.container !== timerContainer) {
-					clearInterval(timer);
-					if (self[key] === timer)
-						self[key] = null;
-					return;
-				}
-				callback();
-			}, delay);
-			self[key] = timer;
-		}
+		if (this.countdownTimer != null)
+			clearInterval(this.countdownTimer);
 
-		startTimer('countdownTimer', 1000, function() {
-			self.updateCountdowns();
-		});
+		this.statusPoll = function() {
 
-		startTimer('statusTimer', 5000, function() {
-			self.refreshCurrent().catch(function(error) {
-				console.error('Network+ Kids Wi-Fi status:', error);
-			});
-		});
+			if (!self.container.isConnected) {
 
-		startTimer('profilesTimer', 10000, function() {
-			if (self.profilePollRequest)
-				return;
-			self.profilePollRequest = self.refreshProfileListIfChanged()
-				.catch(function(error) {
-					console.error('Network+ Kids Wi-Fi profiles:', error);
+				poll.remove(self.statusPoll);
+
+				return Promise.resolve();
+
+			}
+
+			return self.refreshProfileListIfChanged()
+
+				.then(function() {
+					return self.refreshCurrent();
 				})
-				.finally(function() {
-					self.profilePollRequest = null;
+
+				.catch(function(error) {
+
+					console.error(
+						'Network+ Kids Wi-Fi status:',
+						error
+					);
+
 				});
-		});
+
+		};
+
+		// Keep the local countdown independent of the LuCI RPC poll queue.
+		var countdownContainer = this.container;
+		var countdownTimer = setInterval(function() {
+
+			if (!countdownContainer.isConnected || self.container !== countdownContainer) {
+
+				clearInterval(countdownTimer);
+				if (self.countdownTimer === countdownTimer)
+					self.countdownTimer = null;
+
+				return;
+
+			}
+
+			self.updateCountdowns();
+
+		}, 1000);
+		this.countdownTimer = countdownTimer;
+
+		poll.add(this.statusPoll, 5);
 
 		return E('div', {}, [
 
