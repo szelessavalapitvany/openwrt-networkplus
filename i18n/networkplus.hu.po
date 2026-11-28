@@ -238,8 +238,6 @@ msgstr "A hálózat és az időzítés sikeresen módosítva."
 msgid "Network name (SSID)"
 msgstr "Hálózat neve (SSID)"
 
-msgid "Network+"
-msgstr "Network+"
 
 msgid "No Kids Wi-Fi networks configured."
 msgstr "Nincs beállított gyermek Wi-Fi hálózat."
@@ -376,3 +374,61 @@ msgstr "Wi-Fi állapota"
 msgid "WireGuard VPN"
 msgstr "WireGuard VPN"
 
+msgid "Network+"
+msgstr "Hálózat+"
+
+msgid "Enable or disable direct access to router services from the Internet."
+msgstr "A router szolgáltatásaihoz történő közvetlen internetes hozzáférés engedélyezése vagy tiltása."
+
+msgid "Service"
+msgstr "Szolgáltatás"
+
+msgid "Current Port"
+msgstr "Aktuális port"
+
+msgid "Router Administration"
+msgstr "Router adminisztráció"
+
+msgid "Remote Terminal"
+msgstr "Távoli terminál"
+
+msgid "Smart Home"
+msgstr "Okosotthon"
+
+msgid "For security reasons, remote access through WireGuard or OpenVPN is recommended."
+msgstr "Biztonsági okokból a WireGuard vagy OpenVPN kapcsolaton keresztüli távoli hozzáférés ajánlott."
+msgid "Action"
+msgstr "Művelet"
+
+msgid "Communication error: %s"
+msgstr "Kommunikációs hiba: %s"
+
+msgid "Description"
+msgstr "Leírás"
+
+msgid "Direct access from the Internet may pose a security risk. Using a VPN is recommended."
+msgstr "A közvetlen internetes hozzáférés biztonsági kockázatot jelenthet. VPN használata ajánlott."
+
+msgid "Disable"
+msgstr "Tiltás"
+
+msgid "Disable remote access"
+msgstr "Távoli hozzáférés tiltása"
+
+msgid "Do you want to disable remote access to %s?"
+msgstr "Szeretnéd letiltani a távoli hozzáférést ehhez a szolgáltatáshoz: %s?"
+
+msgid "Do you want to enable remote access to %s?"
+msgstr "Szeretnéd engedélyezni a távoli hozzáférést ehhez a szolgáltatáshoz: %s?"
+
+msgid "Enable"
+msgstr "Engedélyezés"
+
+msgid "Enable remote access"
+msgstr "Távoli hozzáférés engedélyezése"
+
+msgid "Failed to modify the firewall rule."
+msgstr "Nem sikerült módosítani a tűzfalszabályt."
+
+msgid "The corresponding firewall rule will be deleted."
+msgstr "A hozzá tartozó tűzfalszabály törlésre kerül."
