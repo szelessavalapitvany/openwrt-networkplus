@@ -487,6 +487,9 @@ return view.extend({
                 status.ddns_host
             ]),
             E('p', {}, [
+                tr('DDNS does not guarantee external accessibility. CGNAT or an upstream router may prevent connections.')
+            ]),
+            E('p', {}, [
                 tr('Interface') + ': ' + status.interface +
                 ' | ' + tr('Port') + ': ' + status.port + ' UDP' +
                 ' | ' + tr('VPN address') + ': ' + status.address
@@ -548,16 +551,14 @@ return view.extend({
         root.appendChild(E('div', { 'class': 'cbi-section' }, [
             E('h3', {}, [tr('WireGuard clients')]),
             table,
-            actionButton('New client', function() {
-                nameDialog(null);
-            }, 'cbi-button-add'),
-            actionButton('Refresh', function() {
-                window.location.reload();
-            })
-        ]));
-
-        root.appendChild(E('div', { 'class': 'alert-message warning' }, [
-            tr('DDNS does not guarantee external accessibility. CGNAT or an upstream router may prevent connections.')
+            E('div', { 'style': 'text-align:right;margin-top:12px;margin-bottom:16px;' }, [
+                actionButton('Refresh', function() {
+                    window.location.reload();
+                }),
+                actionButton('New client', function() {
+                    nameDialog(null);
+                }, 'cbi-button-action')
+            ])
         ]));
 
         return root;
