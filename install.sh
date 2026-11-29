@@ -1,3 +1,4 @@
+
 #!/bin/sh
 # Network+ for OpenWrt
 # Standalone installer
@@ -309,8 +310,17 @@ install_files
 initialize_services
 
 log "Installation completed successfully"
-log "Open LuCI and select Network+"
+log "The router will reboot to activate all Network+ components"
+log "After reboot, open LuCI and select Network+"
 log "WireGuard VPN can be initialized manually from LuCI"
-log "No reboot required"
+log "Rebooting in 5 seconds..."
+
+rm -rf "$TMP_DIR"
+
+sync
+
+sleep 5
+
+reboot
 
 exit 0
