@@ -5,7 +5,7 @@
 'require dom';
 'require poll';
 
-L.env.rpctimeout = 120;
+L.env.rpctimeout = 240;
 
 var callStatus = rpc.declare({
 	object: 'networkplus-kids',
