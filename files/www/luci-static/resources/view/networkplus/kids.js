@@ -5,6 +5,8 @@
 'require dom';
 'require poll';
 
+L.env.rpctimeout = 120;
+
 var callStatus = rpc.declare({
 	object: 'networkplus-kids',
 	method: 'status',
@@ -782,6 +784,7 @@ return view.extend({
 
 					dom.content(errorBox, error);
 					errorBox.style.display = '';
+					errorBox.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
 					return;
 
@@ -826,6 +829,7 @@ return view.extend({
 							);
 
 							errorBox.style.display = '';
+							errorBox.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
 						} else {
 
@@ -856,7 +860,6 @@ return view.extend({
 				_('The network starts with the Full Access profile.')
 			),
 
-			errorBox,
 
 			E('div', {
 				'style': 'margin:12px 0;'
@@ -888,6 +891,8 @@ return view.extend({
 
 			]),
 
+			errorBox,
+
 			E('div', {
 				'class': 'right'
 			}, [
@@ -911,6 +916,7 @@ return view.extend({
 		this.clearMessage();
 
 		var progressBox = this.createProgressIndicator();
+		var errorBox = E('div', { 'class': 'alert-message error', 'style': 'display:none;margin:8px 0;' });
 
 		var cancelButton = E('button', {
 			'class': 'btn',
@@ -928,6 +934,7 @@ return view.extend({
 
 			'click': function() {
 
+				errorBox.style.display = 'none';
 				deleteButton.disabled = true;
 				cancelButton.disabled = true;
 				buttons.style.display = 'none';
@@ -970,8 +977,13 @@ return view.extend({
 
 					.catch(function(error) {
 
-						ui.hideModal();
-						self.showError(error);
+						if (errorBox.isConnected) {
+							dom.content(errorBox, String(error.message || error));
+							errorBox.style.display = '';
+							errorBox.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+						} else {
+							self.showError(error);
+						}
 
 					})
 
@@ -1001,6 +1013,8 @@ return view.extend({
 				E('strong', {}, network.ssid)
 
 			]),
+
+			errorBox,
 
 			E('div', {
 				'class': 'right'
@@ -1542,6 +1556,8 @@ return view.extend({
 			'style': 'display:none;margin-top:8px;'
 		});
 
+		var progressBox = this.createProgressIndicator();
+
 		var pendingInfo = E('div', {
 			'style': 'display:none;margin:8px 0;color:#b7791f;'
 		});
@@ -1582,6 +1598,10 @@ return view.extend({
 			durationField.disabled =
 				busy || state.overrideActive || state.expiryPending;
 
+			activateButton.style.display = busy ? 'none' : '';
+			cancelButton.style.display = busy ? 'none' : '';
+			progressBox.style.display = busy ? 'block' : 'none';
+
 		}
 
 		function showOverrideError(error) {
@@ -1592,6 +1612,7 @@ return view.extend({
 			);
 
 			errorBox.style.display = '';
+			errorBox.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
 		}
 
@@ -1745,7 +1766,9 @@ return view.extend({
 
 				activateButton,
 
-				cancelButton
+				cancelButton,
+
+				progressBox
 
 			]),
 
@@ -1943,6 +1966,7 @@ return view.extend({
 					dom.content(errorBox, error);
 
 					errorBox.style.display = '';
+					errorBox.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
 					return;
 
@@ -1956,6 +1980,7 @@ return view.extend({
 					);
 
 					errorBox.style.display = '';
+					errorBox.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
 					return;
 
@@ -2017,6 +2042,7 @@ return view.extend({
 							);
 
 							errorBox.style.display = '';
+							errorBox.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
 						} else {
 
@@ -2333,10 +2359,12 @@ return view.extend({
 		urlMode.addEventListener('change', updateModes);
 		portMode.addEventListener('change', updateModes);
 		updateModes();
-		var errorBox = E('div', { 'class': 'alert-message error', 'style': 'display:none;' });
+		var errorBox = E('div', { 'class': 'alert-message error', 'style': 'display:none;margin:8px 0;' });
+		var progressBox = this.createProgressIndicator();
 		function showError(error) {
 			dom.content(errorBox, String(error.message || error));
 			errorBox.style.display = '';
+			errorBox.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 		}
 		var cancel = E('button', { 'type': 'button', 'class': 'btn', 'click': function() { ui.hideModal(); } }, _('Cancel'));
 		var save = E('button', { 'type': 'button', 'class': 'btn cbi-button-positive', 'click': function() {
@@ -2364,37 +2392,60 @@ return view.extend({
 			}
 			var args = [title, Number(wifi.value), internet.value, lan.value, urlMode.value, domainList.join(' '), portMode.value, portList.join(' ')];
 			save.disabled = cancel.disabled = true;
+			buttons.style.display = 'none';
+			progressBox.style.display = 'block';
 			return (existing ? callProfileModify.apply(null, [profile.id].concat(args)) : callProfileCreate.apply(null, args))
 				.then(function(result) { self.checkResult(result); ui.hideModal(); return self.refreshProfiles(); })
 				.then(function() { self.showSuccess(_('Profile saved successfully.')); })
 				.catch(function(error) { if (errorBox.isConnected) showError(error); else self.showError(error); })
-				.finally(function() { save.disabled = cancel.disabled = false; });
+				.finally(function() {
+					progressBox.style.display = 'none';
+					buttons.style.display = '';
+					save.disabled = cancel.disabled = false;
+				});
 		}}, existing ? _('Modify') : _('Create profile'));
-		var buttons = [cancel];
-		buttons.push(' ', save);
+		var buttons = E('span', {}, [cancel, ' ', save]);
 		ui.showModal(existing ? self.profileName(profile) : _('Create profile'), [
-			errorBox,
 			block(_('General settings'), [E('div', flex, [field(_('Profile name'), name), field(_('Wi-Fi'), wifi), field(_('Internet'), internet), field(_('LAN'), lan)])]),
 			block(_('URL filtering'), [field(_('Filtering mode'), urlMode), domainBox, E('p', { 'class': 'cbi-map-descr' }, _('DNS domain filtering includes subdomains. Encrypted DNS and direct IP access may bypass it.'))]),
 			block(_('Port filtering'), [field(_('Filtering mode'), portMode), portBox, E('p', { 'class': 'cbi-map-descr' }, _('Whitelist allows only listed ports, including explicit exceptions to Internet or LAN restrictions. Blacklist subtracts from general access. Router administration remains blocked.'))]),
 			existing && profile.in_use ? E('p', { 'class': 'cbi-map-descr' }, _('Changes to active profiles are applied to all affected networks and may briefly interrupt connectivity.')) : E('span', {}),
 			(profile.id === 'full' || profile.id === 'domoticz') ? E('p', {}, _('Legacy Domoticz access may still apply unless port whitelist mode is selected.')) : E('span', {}),
-			E('div', { 'class': 'right' }, buttons)
+			errorBox,
+			E('div', { 'class': 'right' }, [progressBox, buttons])
 		]);
 	},
 
 	deleteProfile: function(profile) {
 		var self = this;
+		var progressBox = this.createProgressIndicator();
+		var errorBox = E('div', { 'class': 'alert-message error', 'style': 'display:none;margin:8px 0;' });
 		var cancel = E('button', { 'type': 'button', 'class': 'btn', 'click': function() { ui.hideModal(); } }, _('Cancel'));
 		var remove = E('button', { 'type': 'button', 'class': 'btn cbi-button-negative', 'click': function() {
+			errorBox.style.display = 'none';
 			cancel.disabled = remove.disabled = true;
+			buttons.style.display = 'none';
+			progressBox.style.display = 'block';
 			return callProfileDelete(profile.id).then(function(result) {
 				self.checkResult(result); ui.hideModal(); return self.refreshProfiles();
 			}).then(function() { self.showSuccess(_('Profile deleted successfully.')); })
-			.catch(function(error) { ui.hideModal(); self.showError(error); })
-			.finally(function() { cancel.disabled = remove.disabled = false; });
+			.catch(function(error) {
+				if (errorBox.isConnected) {
+					dom.content(errorBox, String(error.message || error));
+					errorBox.style.display = '';
+					errorBox.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+				} else {
+					self.showError(error);
+				}
+			})
+			.finally(function() {
+				progressBox.style.display = 'none';
+				buttons.style.display = '';
+				cancel.disabled = remove.disabled = false;
+			});
 		}}, _('Delete'));
-		ui.showModal(_('Delete profile'), [E('p', {}, _('Are you sure you want to delete this profile?')), E('p', {}, profile.name), E('div', { 'class': 'right' }, [cancel, ' ', remove])]);
+		var buttons = E('span', {}, [cancel, ' ', remove]);
+		ui.showModal(_('Delete profile'), [E('p', {}, _('Are you sure you want to delete this profile?')), E('p', {}, profile.name), errorBox, E('div', { 'class': 'right' }, [progressBox, buttons])]);
 	},
 
 	refreshProfileListIfChanged: function() {
