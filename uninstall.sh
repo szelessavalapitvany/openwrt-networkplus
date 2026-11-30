@@ -6,7 +6,6 @@ set -e
 
 STATE_DIR="/etc/networkplus-install"
 MANIFEST="$STATE_DIR/manifest"
-INSTALLED_PACKAGES="$STATE_DIR/installed-packages"
 LOCK_FILE="/var/lock/networkplus.lock"
 
 WIFI_SCRIPT="/usr/lib/networkplus/wifi-access.sh"
@@ -57,10 +56,6 @@ backup_config() {
 
 	if [ -d /etc/wireguard/networkplus ]; then
 		cp -a /etc/wireguard/networkplus "$BACKUP_DIR/wireguard"
-	fi
-
-	if [ -f "$INSTALLED_PACKAGES" ]; then
-		cp -p "$INSTALLED_PACKAGES" "$BACKUP_DIR/installed-packages"
 	fi
 
 	log "Backup created: $BACKUP_DIR"
@@ -259,6 +254,7 @@ remove_files() {
 			/usr/libexec/rpcd/networkplus|\
 			/usr/libexec/rpcd/networkplus-kids|\
 			/usr/libexec/rpcd/networkplus-wifi|\
+			/usr/libexec/rpcd/networkplus-personal|\
 			/usr/libexec/rpcd/networkplus-wireguard|\
 			/usr/libexec/rpcd/networkplus-wireguard-*.sh|\
 			/usr/libexec/networkplus-wireguard-*.sh|\
@@ -304,128 +300,6 @@ refresh_system() {
 
 }
 
-# Package cleanup is intentionally limited to the explicit installation ledger.
-
-package_installed() {
-	case "$PKG_MANAGER" in
-		apk) apk info -e "$1" >/dev/null 2>&1 ;;
-		opkg) opkg list-installed "$1" | grep -q "^$1 - " ;;
-	esac
-}
-
-# Retain WireGuard packages if another configured or running VPN remains.
-wireguard_in_use() {
-	local config interfaces
-	config="$(uci -q show network)" || return 0
-	if printf '%s\n' "$config" | grep -qE "\.proto='wireguard'$|=wireguard_[^ ]+$"; then
-		return 0
-	fi
-	if command -v wg >/dev/null 2>&1; then
-		interfaces="$(wg show interfaces 2>/dev/null)" || return 0
-		[ -n "$interfaces" ] && return 0
-	fi
-	return 1
-}
-
-# DDNS is a shared service. Retain its packages whenever any service
-# is configured (including a disabled service with a custom hostname).
-ddns_in_use() {
-	local config section enabled host domain
-	[ -f /etc/config/ddns ] || return 1
-	config="$(uci -q show ddns)" || return 0
-	for section in $(printf '%s\n' "$config" | sed -n 's/^ddns\.\(.*\)=service$/\1/p'); do
-		enabled="$(uci -q get "ddns.$section.enabled" || true)"
-		host="$(uci -q get "ddns.$section.lookup_host" || true)"
-		domain="$(uci -q get "ddns.$section.domain" || true)"
-		case "$enabled" in 1|true|yes|on) return 0 ;; esac
-		case "$host" in ''|yourhost.example.com) ;; *) return 0 ;; esac
-		case "$domain" in ''|yourhost.example.com) ;; *) return 0 ;; esac
-	done
-	return 1
-}
-
-remove_packages() {
-	local package keep_wg keep_ddns
-
-	if [ ! -s "$INSTALLED_PACKAGES" ]; then
-		log "No recorded dependency packages; retaining existing packages"
-		return 0
-	fi
-
-	if command -v apk >/dev/null 2>&1; then
-		PKG_MANAGER=apk
-	elif command -v opkg >/dev/null 2>&1; then
-		PKG_MANAGER=opkg
-	else
-		log "No supported package manager; retaining dependency packages"
-		return 0
-	fi
-
-	keep_wg=0
-	keep_ddns=0
-	if wireguard_in_use; then keep_wg=1; fi
-	if ddns_in_use; then keep_ddns=1; fi
-
-	# Remove UI packages before their dependencies. Never use force or
-	# opkg autoremove. Shared command-line tools may be used by scripts.
-	for package in luci-proto-wireguard luci-app-ddns wireguard-tools kmod-wireguard qrencode ddns-scripts jq flock; do
-		grep -Fxq "$package" "$INSTALLED_PACKAGES" || continue
-		package_installed "$package" || continue
-
-		case "$package" in
-			luci-proto-wireguard|wireguard-tools|kmod-wireguard|qrencode)
-				if [ "$keep_wg" = 1 ]; then
-					log "Retaining $package: another WireGuard configuration exists"
-					continue
-				fi
-				;;
-			luci-app-ddns|ddns-scripts)
-				if [ "$keep_ddns" = 1 ]; then
-					log "Retaining $package: DDNS is configured"
-					continue
-				fi
-				;;
-			jq|flock)
-				log "Retaining $package: shared command-line utility"
-				continue
-				;;
-		esac
-
-		log "Removing recorded package: $package"
-		case "$PKG_MANAGER" in
-			opkg)
-				if ! opkg remove "$package"; then
-					log "Retaining $package: package removal refused or failed"
-				fi
-				;;
-			apk)
-				# apk may automatically prune dependencies. Only proceed when
-				# its simulated removal lists no other package for removal.
-				if ! apk_remove_single "$package"; then
-					log "Retaining $package: removal cannot be verified as safe"
-				fi
-				;;
-		esac
-		if package_installed "$package"; then
-			log "Package remains installed: $package"
-		fi
-	done
-}
-
-apk_remove_single() {
-	local package plan removals
-	package="$1"
-	plan="$(LC_ALL=C apk --simulate del "$package" 2>&1)" || return 1
-	# apk 3 uses 'Purging'; other versions may use 'Removing'.
-	# Refuse unfamiliar output, additional removals or other transactions.
-	removals="$(printf '%s\n' "$plan" | awk '
-		/^[[:space:]]*\([0-9]+\/[0-9]+\)[[:space:]]+(Purging|Removing)[[:space:]]+/ { print $3; next }
-		/^[[:space:]]*\([0-9]+\/[0-9]+\)/ { print "UNRECOGNIZED" }
-	')"
-	[ "$removals" = "$package" ] || return 1
-	apk del "$package"
-}
-
 # Uninstallation
 
 log "Starting Network+ uninstallation"
@@ -452,13 +326,11 @@ fi
 rmdir /usr/lib/networkplus 2>/dev/null || true
 rmdir /www/luci-static/resources/view/networkplus 2>/dev/null || true
 
-remove_packages
-
-rm -f "$MANIFEST" "$INSTALLED_PACKAGES"
+rm -f "$MANIFEST"
 
 log "Network+ successfully uninstalled"
 log "Configuration backups retained in $STATE_DIR"
-log "Shared or unverified dependency packages retained"
+log "Dependency packages retained"
 log "No reboot required"
 
 exit 0
