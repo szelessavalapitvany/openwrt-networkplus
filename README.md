@@ -1,6 +1,6 @@
 # Network+ for OpenWrt
 
-**Advanced network management, scheduled access control, parental control, small office network management, Guest Wi-Fi and WireGuard VPN.**
+**Advanced network management, scheduled access control, parental control, small office network management, Personal Wi-Fi, Guest Wi-Fi and WireGuard VPN.**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 ![OpenWrt](https://img.shields.io/badge/OpenWrt-24.10%20%7C%2025.12-blue)
@@ -25,6 +25,7 @@ Network+ is designed for both residential and small business environments.
 Typical applications include:
 
 - Home network management
+- Simplified configuration of private Wi-Fi networks
 - Parental control
 - Scheduled Internet access
 - Small office network management
@@ -43,6 +44,7 @@ It can be installed independently on standard OpenWrt systems. Neither the Szél
 
 - Dedicated Network+ menu in LuCI
 - Remote access management
+- Simplified Personal Wi-Fi management
 - Isolated Guest Wi-Fi
 - Multiple independent Managed Wi-Fi networks
 - Customizable access profiles
@@ -75,7 +77,36 @@ Domoticz is optional. Its absence does not prevent Network+ from operating.
 
 **Security recommendation:** Direct exposure of router administration services to the Internet is not recommended for everyday remote administration. Use WireGuard VPN whenever possible.
 
-## 2. Guest Wi-Fi
+## 2. Personal Wi-Fi
+
+The standard OpenWrt wireless configuration offers extensive customization options, but setting up a simple home or office Wi-Fi network can be intimidating for users unfamiliar with network interfaces, firewall zones and wireless device settings.
+
+Personal Wi-Fi provides a simplified alternative for creating and managing ordinary wireless access points connected to the existing local network (LAN), without removing the advanced configuration options available in standard LuCI.
+
+Features include:
+
+- Create, modify and delete Wi-Fi networks directly in a single table, without separate configuration dialogs
+- Configurable network name (SSID) and password, with an option to display the password
+- Selectable frequency bands, depending on the router's available radios
+- Add or remove frequency bands from existing Wi-Fi networks
+- Enable or disable individual Wi-Fi networks
+- Group interfaces with identical SSID, password, encryption and enabled state into a single row
+- Automatically connect new access points to the existing LAN network
+- Recognize existing LAN access points, including those created using the standard OpenWrt interface
+
+Personal Wi-Fi uses the existing LAN configuration. It does not create separate network interfaces, IP subnets, DHCP servers or firewall zones. Connected devices are subject to the existing LAN access rules. For isolated visitor access or scheduled restrictions, use Guest Wi-Fi or Managed Wi-Fi instead.
+
+### Scope and limitations
+
+The interface only lists wireless interfaces configured as access points (`mode=ap`) and connected exclusively to the network named `lan` (`network=lan`). If the network association is changed in standard LuCI, the affected interface will no longer be managed through Personal Wi-Fi.
+
+Advanced wireless settings, unsupported encryption modes and disabled physical radios must be configured using the standard OpenWrt wireless interface. Personal Wi-Fi is not intended to replace the full OpenWrt wireless configuration interface.
+
+Applying wireless changes may briefly interrupt existing Wi-Fi connections. Whenever possible, configure the router through a wired Ethernet connection.
+
+Wi-Fi networks created or modified through Personal Wi-Fi are standard OpenWrt wireless configurations and are retained when Network+ is uninstalled.
+
+## 3. Guest Wi-Fi
 
 Create a separate wireless network for visitors without providing unrestricted access to the private home or office network.
 
@@ -93,7 +124,7 @@ Network+ automatically manages the required network and firewall configuration.
 
 ![Guest Wi-Fi configuration](docs/NetworkPlus_guest.png)
 
-## 3. Managed Wi-Fi
+## 4. Managed Wi-Fi
 
 Managed Wi-Fi provides flexible, profile-based network access management through independent wireless networks.
 
@@ -272,7 +303,7 @@ Temporary wireless or network interruptions may occur while the configuration is
 
 Whenever possible, use a wired Ethernet connection to configure Managed Wi-Fi networks.
 
-## 4. WireGuard VPN
+## 5. WireGuard VPN
 
 Network+ includes an integrated WireGuard VPN management interface for secure remote access to the home or office network.
 
@@ -301,7 +332,7 @@ For remote connections, the router must be reachable from the Internet. Dynamic 
 
 If the Internet connection uses CGNAT, additional networking arrangements may be necessary.
 
-## 5. System requirements
+## 6. System requirements
 
 Network+ is designed for OpenWrt systems using LuCI and the nftables-based firewall infrastructure.
 
@@ -327,7 +358,7 @@ An initial standalone installation has been tested on an ASUS RT-AC65P running O
 
 Compatibility with every OpenWrt-supported router is not guaranteed.
 
-## 6. Installation
+## 7. Installation
 
 Before installation, create a backup of your existing OpenWrt configuration.
 
@@ -380,7 +411,7 @@ The Managed Wi-Fi scheduler runs once per minute.
 
 After successful installation, refresh the LuCI interface. The Network+ menu should become available.
 
-## 7. Updating
+## 8. Updating
 
 Run the installation command again to download and install the latest version.
 
@@ -392,7 +423,7 @@ The installer is designed to preserve existing Network+ configuration during upd
 
 Creating a configuration backup before updating is recommended.
 
-## 8. Uninstallation
+## 9. Uninstallation
 
 To remove Network+ from the router, execute:
 
@@ -407,7 +438,7 @@ The uninstaller is designed to remove Network+ managed components, including:
 - Network+ services
 - Scheduled tasks
 - Network+ managed Guest Wi-Fi configuration
-- Network+ managed Wi-Fi networks
+- Managed Wi-Fi networks created through Network+
 - Access schedules and profiles
 - Network+ managed firewall configuration
 - Network+ managed WireGuard configuration
@@ -416,11 +447,13 @@ Installed dependency packages are intentionally retained because they may also b
 
 Configuration backups are retained.
 
-**Warning:** Uninstalling Network+ removes its managed networks and VPN configuration. Back up any settings and client configurations you wish to retain.
+Personal Wi-Fi networks connected to the LAN are retained, including those created or modified through Network+.
+
+**Warning:** Uninstalling Network+ removes its Guest Wi-Fi and Managed Wi-Fi networks and its VPN configuration. Back up any settings and client configurations you wish to retain.
 
 Uninstallation is not a complete rollback of all system changes.
 
-## 9. Privacy and security
+## 10. Privacy and security
 
 Network+ is designed for local operation.
 
@@ -436,7 +469,7 @@ Internet access is required for downloading installation files and missing packa
 
 Network+ does not replace regular OpenWrt security updates or responsible network administration.
 
-## 10. Future development
+## 11. Future development
 
 The current Managed Wi-Fi implementation applies access profiles and weekly schedules to separate wireless networks.
 
@@ -459,7 +492,7 @@ These are potential future development directions and are not currently implemen
 
 Feature requests and suggestions are welcome through GitHub Issues.
 
-## 11. About the project
+## 12. About the project
 
 Network+ is developed by the Szélessáv Foundation as part of the Szélessáv Smart Home project.
 
@@ -477,7 +510,7 @@ Bug reports and feature requests:
 
 https://github.com/szelessavalapitvany/openwrt-networkplus/issues
 
-## 12. License
+## 13. License
 
 Network+ is free and open-source software licensed under the GNU General Public License v3.0 (GPL-3.0).
 
@@ -498,6 +531,7 @@ A Network+ otthoni és kisvállalati környezetben egyaránt alkalmazható.
 Jellemző felhasználási területek:
 
 - Otthoni hálózatkezelés
+- Saját Wi-Fi-hálózatok egyszerű konfigurálása
 - Szülői felügyelet
 - Időzített internet-hozzáférés
 - Kisebb irodák hálózatkezelése
@@ -516,6 +550,7 @@ A Network+ helyben működik, nem igényel felhőszolgáltatást, előfizetést 
 
 - Önálló Hálózat+ menüpont a LuCI kezelőfelületen
 - Távoli hozzáférés kezelése
+- Saját Wi-Fi-hálózatok egyszerű kezelése
 - Elkülönített vendég Wi-Fi hálózat
 - Több független szabályozott Wi-Fi hálózat
 - Testreszabható hozzáférési profilok
@@ -548,7 +583,36 @@ A Domoticz opcionális, hiánya nem akadályozza a Network+ működését.
 
 **Biztonsági javaslat:** A router adminisztrációs felületeinek közvetlen internetes elérése általános használatra nem ajánlott. Lehetőség szerint használjunk WireGuard VPN-kapcsolatot.
 
-## 2. Vendég Wi-Fi
+## 2. Saját Wi-Fi
+
+Az OpenWrt gyári vezeték nélküli hálózatkezelő felülete rendkívül sok beállítási lehetőséget biztosít, azonban egy egyszerű otthoni vagy irodai Wi-Fi-hálózat létrehozása is bonyolultnak tűnhet azok számára, akik nem ismerik a hálózati interfészek, a tűzfalzónák és a vezeték nélküli eszközök konfigurálását.
+
+A Saját Wi-Fi funkció egyszerűsített kezelőfelületet biztosít a meglévő helyi hálózathoz (LAN) csatlakozó normál vezeték nélküli hozzáférési pontok létrehozásához és kezeléséhez, anélkül, hogy elvenné a gyári LuCI felület részletes konfigurálási lehetőségeit.
+
+Funkciók:
+
+- Wi-Fi-hálózatok létrehozása, módosítása és törlése egyetlen táblázatban, külön konfigurációs ablakok nélkül
+- Beállítható hálózatnév (SSID) és jelszó, a jelszó megjelenítésének lehetőségével
+- Kiválasztható frekvenciasávok a router rendelkezésre álló rádióinak megfelelően
+- Meglévő Wi-Fi-hálózatok frekvenciasávjainak bővítése és csökkentése
+- Az egyes Wi-Fi-hálózatok engedélyezése és letiltása
+- Azonos SSID-vel, jelszóval, titkosítással és engedélyezési állapottal rendelkező interfészek összevont megjelenítése egy sorban
+- Az új hozzáférési pontok automatikus csatolása a meglévő LAN hálózathoz
+- A korábban, akár a gyári OpenWrt felületen létrehozott LAN hozzáférési pontok felismerése
+
+A Saját Wi-Fi a meglévő LAN-konfigurációt használja. Nem hoz létre külön hálózati interfészt, IP-alhálózatot, DHCP-szervert vagy tűzfalzónát. A csatlakozó eszközökre a LAN meglévő hozzáférési szabályai vonatkoznak. A látogatók elkülönítésére vagy időzített hozzáférési korlátozásokhoz a Vendég Wi-Fi, illetve a Szabályozott Wi-Fi használható.
+
+### A funkció hatóköre és korlátai
+
+A kezelőfelület kizárólag a hozzáférési pontként konfigurált (`mode=ap`), közvetlenül és kizárólag a `lan` nevű hálózathoz csatolt (`network=lan`) vezeték nélküli interfészeket listázza. Ha a felhasználó a gyári LuCI felületen megváltoztatja a hálózati csatolást, az érintett interfész a továbbiakban nem kezelhető a Saját Wi-Fi felületén.
+
+A részletes rádióbeállítások, a nem támogatott titkosítási módok és a letiltott fizikai rádiók konfigurálásához a gyári OpenWrt Wi-Fi-kezelőfelületet kell használni. A Saját Wi-Fi nem a teljes OpenWrt vezeték nélküli konfigurációs felület kiváltására készült.
+
+A vezeték nélküli konfiguráció módosítása rövid időre megszakíthatja a meglévő Wi-Fi-kapcsolatokat. A router konfigurálását lehetőség szerint vezetékes Ethernet-kapcsolaton keresztül végezzük.
+
+A Saját Wi-Fi felületén létrehozott vagy módosított hálózatok hagyományos OpenWrt Wi-Fi-konfigurációk, ezért a Network+ eltávolítása után is megmaradnak.
+
+## 3. Vendég Wi-Fi
 
 A funkció lehetővé teszi a látogatók számára egy elkülönített vezeték nélküli hálózat létrehozását anélkül, hogy korlátlan hozzáférést biztosítanánk a belső otthoni vagy irodai hálózathoz.
 
@@ -566,7 +630,7 @@ A Network+ automatikusan kezeli a szükséges hálózati és tűzfalbeállítás
 
 ![Vendég Wi-Fi](docs/NetworkPlus_guest.png)
 
-## 3. Szabályozott Wi-Fi
+## 4. Szabályozott Wi-Fi
 
 A Szabályozott Wi-Fi funkció elkülönített vezeték nélküli hálózatokon keresztül teszi lehetővé a hálózati hozzáférés rugalmas, profilalapú szabályozását.
 
@@ -745,7 +809,7 @@ A hálózati konfiguráció alkalmazása alatt átmeneti vezeték nélküli vagy
 
 A szabályozott Wi-Fi hálózatok konfigurálását lehetőség szerint vezetékes Ethernet-kapcsolaton keresztül végezzük.
 
-## 4. WireGuard VPN
+## 5. WireGuard VPN
 
 A Network+ integrált WireGuard VPN-kezelőfelületet tartalmaz az otthoni vagy irodai hálózat biztonságos távoli eléréséhez.
 
@@ -774,7 +838,7 @@ A távoli csatlakozáshoz a routernek elérhetőnek kell lennie az internet fel�
 
 Szolgáltatói CGNAT használata esetén további hálózati megoldásra lehet szükség.
 
-## 5. Rendszerkövetelmények
+## 6. Rendszerkövetelmények
 
 A Network+ LuCI kezelőfelülettel és nftables-alapú tűzfallal rendelkező OpenWrt rendszerekhez készült.
 
@@ -800,7 +864,7 @@ Az önálló telepítés első tesztelése ASUS RT-AC65P routeren, OpenWrt 24.10
 
 Az OpenWrt által támogatott valamennyi routerrel való kompatibilitás nem garantált.
 
-## 6. Telepítés
+## 7. Telepítés
 
 Telepítés előtt készítsünk biztonsági mentést a meglévő OpenWrt-konfigurációról.
 
@@ -853,7 +917,7 @@ A szabályozott Wi-Fi hálózatok időzítését feldolgozó program percenként
 
 A sikeres telepítés után frissítsük a LuCI kezelőfelületet. A Hálózat+ menüpont elérhetővé válik.
 
-## 7. Frissítés
+## 8. Frissítés
 
 A legfrissebb változat letöltéséhez és telepítéséhez ismét futtassuk a telepítőparancsot:
 
@@ -865,7 +929,7 @@ A telepítő kialakítása lehetővé teszi a meglévő Network+ konfiguráció 
 
 Frissítés előtt ajánlott biztonsági mentést készíteni.
 
-## 8. Eltávolítás
+## 9. Eltávolítás
 
 A Network+ eltávolításához futtassuk az alábbi parancsot:
 
@@ -889,11 +953,13 @@ A telepített függőségi csomagok szándékosan megmaradnak, mivel más OpenWr
 
 A konfigurációs biztonsági mentések szintén megmaradnak.
 
-**Figyelem:** Az eltávolítás törli a Network+ által kezelt hálózatokat és VPN-konfigurációkat. A megőrizni kívánt beállításokról és klienskonfigurációkról előzetesen készítsünk mentést.
+A LAN-hoz csatolt Saját Wi-Fi hálózatok megmaradnak, beleértve a Network+ felületén létrehozott vagy módosított hálózatokat is.
+
+**Figyelem:** Az eltávolítás törli a Network+ által kezelt vendéghálózatokat, szabályozott Wi-Fi hálózatokat és VPN-konfigurációkat. A megőrizni kívánt beállításokról és klienskonfigurációkról előzetesen készítsünk mentést.
 
 Az eltávolítás nem jelenti valamennyi rendszerszintű módosítás teljes visszaállítását.
 
-## 9. Adatvédelem és biztonság
+## 10. Adatvédelem és biztonság
 
 A Network+ helyi működésre készült.
 
@@ -909,7 +975,7 @@ A telepítési állományok és a hiányzó csomagok letöltéséhez internetkap
 
 A Network+ nem helyettesíti a rendszeres OpenWrt biztonsági frissítéseket és a megfelelő hálózati adminisztrációt.
 
-## 10. További fejlesztési lehetőségek
+## 11. További fejlesztési lehetőségek
 
 A Szabályozott Wi-Fi jelenlegi megvalósítása elkülönített vezeték nélküli hálózatokhoz rendel hozzáférési profilokat és heti időzítéseket.
 
@@ -932,7 +998,7 @@ A felsorolt funkciók lehetséges jövőbeli fejlesztési irányok, a jelenlegi 
 
 A fejlesztési javaslatokat és felhasználói igényeket a GitHub Issues felületén várjuk.
 
-## 11. A projektről
+## 12. A projektről
 
 A Network+ a Szélessáv Közhasznú Alapítvány fejlesztése, amely a Szélessáv Okos Otthon projekt keretében készül.
 
@@ -950,7 +1016,7 @@ Hibabejelentések és fejlesztési javaslatok:
 
 https://github.com/szelessavalapitvany/openwrt-networkplus/issues
 
-## 12. Licenc
+## 13. Licenc
 
 A Network+ ingyenes, nyílt forráskódú szoftver, amely a GNU General Public License v3.0 (GPL-3.0) licenc feltételei szerint használható, módosítható és terjeszthető.
 
