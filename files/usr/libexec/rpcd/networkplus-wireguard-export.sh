@@ -26,7 +26,7 @@ export_client() (
 		qrcode)
 			svg=$(printf '%s\n' "$cfg" | qrencode -t SVG -o - 2>/dev/null)
 			[ -n "$svg" ] || { wg_error qrcode_failed; return; }
-			json_init; json_add_string svg "$svg"; json_dump;;
+			printf '%s' "$svg" | jq -Rs '{svg: .}';;
 		download) json_init; json_add_string config "$cfg"; json_dump;;
 	esac
 )
