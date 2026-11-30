@@ -309,7 +309,7 @@ install_files
 
 initialize_services
 
-og "Installation completed successfully"
+log "Installation completed successfully"
 log "The router will reboot to activate all Network+ components"
 log "After reboot, open LuCI and select Network+"
 log "WireGuard VPN can be initialized manually from LuCI"
