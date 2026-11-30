@@ -1,0 +1,25 @@
+{
+	"luci-app-networkplus-personal": {
+		"description": "Grant access to Network+ Personal Wi-Fi",
+		"read": {
+			"ubus": {
+				"networkplus-personal": [
+					"status",
+					"radios"
+				]
+			}
+		},
+		"write": {
+			"ubus": {
+				"networkplus-personal": [
+					"details",
+					"create",
+					"modify",
+					"delete",
+					"group_modify",
+					"group_delete"
+				]
+			}
+		}
+	}
+}
