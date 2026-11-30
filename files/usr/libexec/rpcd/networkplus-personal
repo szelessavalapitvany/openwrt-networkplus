@@ -1,0 +1,74 @@
+#!/bin/sh
+
+BACKEND=/usr/lib/networkplus/personal-wifi.sh
+
+result() {
+	local output status
+	output=$("$BACKEND" "$@" 2>&1)
+	status=$?
+	if [ "$status" -eq 0 ]; then
+		jq -n '{success:true}'
+	else
+		jq -n --arg message "${output:-Operation failed}" '{success:false,message:$message}'
+	fi
+}
+
+case "$1" in
+	list)
+		cat <<'JSON'
+{"status":{},"radios":{},"details":{"id":"","old_ssid":"","old_radio":""},"create":{"ssid":"","password":"","encryption":"","radios":"","enabled":0},"modify":{"id":"","ssid":"","password":"","encryption":"","radio":"","enabled":0,"old_ssid":"","old_radio":""},"delete":{"id":"","old_ssid":"","old_radio":""},"group_modify":{"id":"","ssid":"","password":"","encryption":"","enabled":0,"old_ssid":"","old_radio":"","radios":"","members":""},"group_delete":{"id":"","old_ssid":"","old_radio":"","members":""}}
+JSON
+		;;
+	call)
+		. /usr/share/libubox/jshn.sh
+		input=$(cat)
+		[ -n "$input" ] || input='{}'
+		json_load "$input" 2>/dev/null || { echo '{"success":false,"message":"Invalid request"}'; exit 0; }
+		case "$2" in
+			status)
+				"$BACKEND" list
+				;;
+			radios)
+				"$BACKEND" radios | jq -Rn '[inputs | split(" ") | {id:.[0],band:.[1],disabled:(.[2]=="1")}] | {radios:.}'
+				;;
+			details)
+				json_get_vars id old_ssid old_radio
+				case "$id" in ''|*[!a-zA-Z0-9_]*) echo '{"success":false,"message":"Invalid interface"}'; exit 0 ;; esac
+				if [ "$(uci -q get "wireless.$id")" = wifi-iface ] &&
+					[ "$(uci -q get "wireless.$id.mode")" = ap ] &&
+					[ "$(uci -q get "wireless.$id.network")" = lan ] &&
+					[ "$(uci -q get "wireless.$id.ssid")" = "$old_ssid" ] &&
+					[ "$(uci -q get "wireless.$id.device")" = "$old_radio" ]; then
+					json_init
+					json_add_boolean success 1
+					json_add_string password "$(uci -q get "wireless.$id.key")"
+					json_dump
+				else
+					echo '{"success":false,"message":"Wi-Fi configuration changed; refresh the list"}'
+				fi
+				;;
+			create)
+				json_get_vars ssid password encryption radios enabled
+				result create "$ssid" "$password" "$encryption" "$radios" "$enabled"
+				;;
+			modify)
+				json_get_vars id ssid password encryption radio enabled old_ssid old_radio
+				result modify "$id" "$ssid" "$password" "$encryption" "$radio" "$enabled" "$old_ssid" "$old_radio"
+				;;
+			group_modify)
+				json_get_vars id ssid password encryption radios enabled old_ssid old_radio members
+				result group_modify "$id" "$ssid" "$password" "$encryption" "$radios" "$enabled" "$old_ssid" "$old_radio" "$members"
+				;;
+			group_delete)
+				json_get_vars id old_ssid old_radio members
+				result group_delete "$id" "$old_ssid" "$old_radio" "$members"
+				;;
+			delete)
+				json_get_vars id old_ssid old_radio
+				result delete "$id" "$old_ssid" "$old_radio"
+				;;
+			*) exit 1 ;;
+		esac
+		;;
+	*) exit 1 ;;
+esac
