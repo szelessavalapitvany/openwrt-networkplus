@@ -19,6 +19,19 @@
 			"path": "networkplus/access"
 		}
 	},
+	"admin/networkplus/personal": {
+		"title": "Personal Wi-Fi",
+		"order": 20,
+		"action": {
+			"type": "view",
+			"path": "networkplus/personal"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-networkplus-personal"
+			]
+		}
+	},
 	"admin/networkplus/guest": {
 		"title": "Guest Wi-Fi",
 		"order": 30,
