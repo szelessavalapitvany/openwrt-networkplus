@@ -13,7 +13,6 @@ PACKAGES="kmod-wireguard wireguard-tools luci-proto-wireguard qrencode ddns-scri
 STATE_DIR="/etc/networkplus-install"
 MANIFEST="$STATE_DIR/manifest"
 BACKUP_DIR="$STATE_DIR/backup"
-INSTALLED_PACKAGES="$STATE_DIR/installed-packages"
 
 TMP_DIR="$(mktemp -d /tmp/networkplus.XXXXXX)"
 
@@ -63,26 +62,10 @@ package_installed() {
 	esac
 }
 
-# Record only explicitly requested packages absent before installation.
-# Retain the ledger across upgrades, including partial package installs.
-
-record_packages() {
-	local package
-
-	for package in "$@"; do
-		if package_installed "$package"; then
-			if ! grep -Fxq "$package" "$INSTALLED_PACKAGES"; then
-				printf '%s\n' "$package" >> "$INSTALLED_PACKAGES" || error "Cannot record installed package: $package"
-				log "Recorded installed package: $package"
-			fi
-		fi
-	done
-}
-
 # Install missing packages
 
 install_packages() {
-	local package missing result
+	local package missing
 
 	missing=""
 
@@ -96,11 +79,6 @@ install_packages() {
 		missing="$missing flock"
 	fi
 
-	mkdir -p "$STATE_DIR" || error "Cannot create installation state"
-	chmod 700 "$STATE_DIR"
-	touch "$INSTALLED_PACKAGES" || error "Cannot create package ledger"
-	chmod 600 "$INSTALLED_PACKAGES"
-
 	if [ -z "$missing" ]; then
 		log "All required packages are installed"
 		return 0
@@ -110,18 +88,14 @@ install_packages() {
 
 	"$PKG_MANAGER" update || error "Package update failed"
 
-	result=0
 	case "$PKG_MANAGER" in
 		apk)
-			apk add $missing || result=$?
+			apk add $missing || error "Package installation failed"
 			;;
 		opkg)
-			opkg install $missing || result=$?
+			opkg install $missing || error "Package installation failed"
 			;;
 	esac
-
-	record_packages $missing
-	[ "$result" = 0 ] || error "Package installation failed"
 }
 
 # System requirements
@@ -261,13 +235,14 @@ install_files() {
 
 		# Set permissions independently of GitHub file modes
 
-		case "$relative" in
+				case "$relative" in
 			etc/init.d/*|\
 			usr/lib/networkplus/*.sh|\
 			usr/libexec/rpcd/networkplus|\
 			usr/libexec/rpcd/networkplus-kids|\
 			usr/libexec/rpcd/networkplus-wifi|\
-			usr/libexec/rpcd/networkplus-wireguard)
+			usr/libexec/rpcd/networkplus-wireguard|\
+			usr/libexec/rpcd/networkplus-personal)
 				chmod 755 "$destination"
 				;;
 			*)
@@ -335,17 +310,8 @@ install_files
 initialize_services
 
 log "Installation completed successfully"
-log "The router will reboot to activate all Network+ components"
-log "After reboot, open LuCI and select Network+"
+log "Open LuCI and select Network+"
 log "WireGuard VPN can be initialized manually from LuCI"
-log "Rebooting in 5 seconds..."
-
-rm -rf "$TMP_DIR"
-
-sync
-
-sleep 5
-
-reboot
+log "No reboot required"
 
 exit 0
