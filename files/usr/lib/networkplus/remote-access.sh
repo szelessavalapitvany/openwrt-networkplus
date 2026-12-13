@@ -49,7 +49,7 @@ get_rule_name() {
 	esac
 }
 
-# Network+ owned rules only
+# Match service-specific WAN access rules
 
 get_rules() {
 	local name section
@@ -59,7 +59,6 @@ get_rules() {
 	for section in $(uci show firewall | sed -n 's/^firewall\.\(.*\)=rule$/\1/p'); do
 
 		[ "$(uci -q get "firewall.$section.name")" = "$name" ] || continue
-		[ "$(uci -q get "firewall.$section.np_managed")" = "1" ] || continue
 		[ "$(uci -q get "firewall.$section.src")" = "wan" ] || continue
 		[ -z "$(uci -q get "firewall.$section.dest")" ] || continue
 		[ "$(uci -q get "firewall.$section.target")" = "ACCEPT" ] || continue
@@ -259,7 +258,6 @@ enable_access() {
 	uci set "firewall.$section.dest_port=$(echo "$missing_ports" | xargs)"
 	uci set "firewall.$section.target=ACCEPT"
 	uci set "firewall.$section.enabled=1"
-	uci set "firewall.$section.np_managed=1"
 
 	apply_firewall
 }
