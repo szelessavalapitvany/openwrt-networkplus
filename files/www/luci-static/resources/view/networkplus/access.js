@@ -31,6 +31,25 @@ return view.extend({
 
 	render: function(data) {
 
+		var busy = false;
+		var actionButtons = [];
+
+		function setBusy(active, activeButton) {
+
+			busy = active;
+
+			actionButtons.forEach(function(item) {
+
+				item.button.disabled = active || item.unavailable;
+
+				item.button.classList.toggle(
+					'spinning',
+					active && item.button === activeButton
+				);
+
+			});
+		}
+
 		var services = [
 			{
 				id: 'luci',
@@ -76,7 +95,10 @@ return view.extend({
 					? 'cbi-button cbi-button-negative'
 					: 'cbi-button cbi-button-positive',
 
-				'click': ui.createHandlerFn(this, function() {
+				'click': function() {
+
+					if (busy)
+						return;
 
 					ui.showModal(
 						enabled ? _('Disable remote access') : _('Enable remote access'),
@@ -106,21 +128,33 @@ return view.extend({
 										? 'cbi-button cbi-button-negative'
 										: 'cbi-button cbi-button-positive',
 
-									'click': ui.createHandlerFn(this, function() {
+									'click': function() {
+
+										if (busy)
+											return;
 
 										var action = enabled
 											? callDisable
 											: callEnable;
 
+										setBusy(true, button);
+
 										ui.hideModal();
 
-										return action(service.id).then(function(result) {
+										return Promise.resolve().then(function() {
 
-											if (!result.success) {
+											return action(service.id);
+
+										}).then(function(result) {
+
+											if (!result || !result.success) {
+
 												ui.addNotification(null,
 													E('p', {}, _('Failed to modify the firewall rule.')),
 													'error'
 												);
+
+												setBusy(false);
 
 												return;
 											}
@@ -134,19 +168,27 @@ return view.extend({
 												'error'
 											);
 
+											setBusy(false);
+
 										});
-									})
+									}
 
 								}, enabled ? _('Disable') : _('Enable'))
 							])
 						]
 					);
-				})
+				}
 
 			}, enabled ? _('Disable') : _('Enable'));
 
-			if (!port && !enabled)
-				button.disabled = true;
+			var unavailable = !port && !enabled;
+
+			button.disabled = unavailable;
+
+			actionButtons.push({
+				button: button,
+				unavailable: unavailable
+			});
 
 			table.appendChild(E('tr', { 'class': 'tr' }, [
 
