@@ -32,23 +32,7 @@ return view.extend({
 	render: function(data) {
 
 		var busy = false;
-		var actionButtons = [];
-
-		function setBusy(active, activeButton) {
-
-			busy = active;
-
-			actionButtons.forEach(function(item) {
-
-				item.button.disabled = active || item.unavailable;
-
-				item.button.classList.toggle(
-					'spinning',
-					active && item.button === activeButton
-				);
-
-			});
-		}
+		var serviceRows = {};
 
 		var services = [
 			{
@@ -67,6 +51,110 @@ return view.extend({
 				description: _('Smart Home')
 			}
 		];
+
+		function setBusy(active, activeService) {
+
+			busy = active;
+
+			services.forEach(function(service) {
+
+				var row = serviceRows[service.id];
+
+				row.button.disabled =
+					active || (!row.port && !row.enabled);
+
+				row.button.classList.toggle(
+					'spinning',
+					active && service.id === activeService
+				);
+
+			});
+		}
+
+		function updateStatus(data) {
+
+			services.forEach(function(service) {
+
+				var row = serviceRows[service.id];
+				var info = data[service.id] || {};
+
+				row.enabled = info.status === 'enabled';
+				row.port = info.port || '';
+
+				row.portCell.textContent =
+					row.port || _('Unavailable');
+
+				row.status.textContent =
+					row.enabled ? _('Enabled') : _('Disabled');
+
+				row.status.style.color =
+					row.enabled ? '#008800' : '#cc0000';
+
+				row.button.textContent =
+					row.enabled ? _('Disable') : _('Enable');
+
+				row.button.classList.toggle(
+					'cbi-button-negative',
+					row.enabled
+				);
+
+				row.button.classList.toggle(
+					'cbi-button-positive',
+					!row.enabled
+				);
+
+			});
+		}
+
+		function changeAccess(service) {
+
+			if (busy)
+				return;
+
+			var row = serviceRows[service.id];
+
+			var action = row.enabled
+				? callDisable
+				: callEnable;
+
+			setBusy(true, service.id);
+
+			return Promise.resolve().then(function() {
+
+				return action(service.id);
+
+			}).then(function(result) {
+
+				if (!result || !result.success) {
+
+					ui.addNotification(null,
+						E('p', {}, _('Failed to modify the firewall rule.')),
+						'error'
+					);
+
+				}
+
+				return callStatus();
+
+			}).then(function(result) {
+
+				updateStatus(result);
+
+			}).catch(function(error) {
+
+				ui.addNotification(null,
+					E('p', {},
+						_('Communication error: %s').format(error.message)
+					),
+					'error'
+				);
+
+			}).finally(function() {
+
+				setBusy(false);
+
+			});
+		}
 
 		var table = E('table', {
 			'class': 'table'
@@ -90,105 +178,34 @@ return view.extend({
 				'style': 'color:' + (enabled ? '#008800' : '#cc0000')
 			}, enabled ? _('Enabled') : _('Disabled'));
 
+			var portCell = E('td', {
+				'class': 'td'
+			}, port || _('Unavailable'));
+
 			var button = E('button', {
 				'class': enabled
 					? 'cbi-button cbi-button-negative'
 					: 'cbi-button cbi-button-positive',
 
+				'type': 'button',
+
 				'click': function() {
 
-					if (busy)
-						return;
+					return changeAccess(service);
 
-					ui.showModal(
-						enabled ? _('Disable remote access') : _('Enable remote access'),
-						[
-							E('p', {}, enabled
-								? _('Do you want to disable remote access to %s?').format(service.name)
-								: _('Do you want to enable remote access to %s?').format(service.name)
-							),
-
-							E('p', {}, enabled
-								? _('The corresponding firewall rule will be deleted.')
-								: _('Direct access from the Internet may pose a security risk. Using a VPN is recommended.')
-							),
-
-							E('div', {
-								'class': 'right'
-							}, [
-								E('button', {
-									'class': 'btn',
-									'click': ui.hideModal
-								}, _('Cancel')),
-
-								' ',
-
-								E('button', {
-									'class': enabled
-										? 'cbi-button cbi-button-negative'
-										: 'cbi-button cbi-button-positive',
-
-									'click': function() {
-
-										if (busy)
-											return;
-
-										var action = enabled
-											? callDisable
-											: callEnable;
-
-										setBusy(true, button);
-
-										ui.hideModal();
-
-										return Promise.resolve().then(function() {
-
-											return action(service.id);
-
-										}).then(function(result) {
-
-											if (!result || !result.success) {
-
-												ui.addNotification(null,
-													E('p', {}, _('Failed to modify the firewall rule.')),
-													'error'
-												);
-
-												setBusy(false);
-
-												return;
-											}
-
-											window.location.reload();
-
-										}).catch(function(error) {
-
-											ui.addNotification(null,
-												E('p', {}, _('Communication error: %s').format(error.message)),
-												'error'
-											);
-
-											setBusy(false);
-
-										});
-									}
-
-								}, enabled ? _('Disable') : _('Enable'))
-							])
-						]
-					);
 				}
 
 			}, enabled ? _('Disable') : _('Enable'));
 
-			var unavailable = !port && !enabled;
+			button.disabled = !port && !enabled;
 
-			button.disabled = unavailable;
-
-			actionButtons.push({
-				button: button,
-				unavailable: unavailable
-			});
+			serviceRows[service.id] = {
+				enabled: enabled,
+				port: port,
+				portCell: portCell,
+				status: status,
+				button: button
+			};
 
 			table.appendChild(E('tr', { 'class': 'tr' }, [
 
@@ -200,9 +217,7 @@ return view.extend({
 					service.description
 				),
 
-				E('td', { 'class': 'td' },
-					port || _('Unavailable')
-				),
+				portCell,
 
 				E('td', { 'class': 'td' },
 					status
@@ -214,7 +229,7 @@ return view.extend({
 
 			]));
 
-		}, this);
+		});
 
 		return E('div', {}, [
 
