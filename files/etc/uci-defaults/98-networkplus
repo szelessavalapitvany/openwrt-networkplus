@@ -10,9 +10,34 @@ if ! grep -Fxq "$CRON_JOB" "$CRON_FILE"; then
 	printf '%s\n' "$CRON_JOB" >> "$CRON_FILE" || exit 1
 fi
 
+# Increase RPC and HTTP timeouts for slower routers.
+# Preserve existing higher timeout values.
+
+increase_timeout() {
+	local option="$1"
+	local minimum="$2"
+	local current
+
+	current="$(uci -q get "$option")"
+
+	case "$current" in
+		''|*[!0-9]*) current=0 ;;
+	esac
+
+	if [ "$current" -lt "$minimum" ]; then
+		uci set "$option=$minimum" || return 1
+	fi
+}
+
+increase_timeout 'rpcd.@rpcd[0].timeout' 150 || exit 1
+increase_timeout 'uhttpd.main.script_timeout' 180 || exit 1
+increase_timeout 'uhttpd.main.network_timeout' 180 || exit 1
+
+uci commit rpcd || exit 1
+uci commit uhttpd || exit 1
+
 /etc/init.d/networkplus enable || exit 1
 /etc/init.d/networkplus-dns enable || exit 1
 /etc/init.d/cron enable || exit 1
 
 exit 0
-
